@@ -149,7 +149,6 @@
       '<p class="muted">Урок для курсантов • Уровень A2</p></div>';
     if (n === 2) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>Типы судов — Types of Ships</h3></div>' +
       '<div class="slide-body">' + vocabRows(0, 6) +
-      '<p class="muted">Также в тексте: passenger ship — пассажирское судно, cruise liner — круизный лайнер.</p>' +
       '<div class="photo-row"><figure><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship"><figcaption>Container ship — контейнеровоз</figcaption></figure>' +
       '<figure><img src="' + photoURL('tugboat.jpg') + '" alt="Tugboat"><figcaption>Tugboat</figcaption></figure></div></div>';
     if (n === 3) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>Части судна и экипаж — Parts and Crew</h3></div>' +
@@ -176,7 +175,7 @@
   function vocabRows(a, b) {
     return D.vocab.slice(a, b).map(function (v, i) {
       var num = ("0" + (a + i + 1)).slice(-2);
-      return '<div class="vrow"><span class="vnum">' + num + '</span><b class="ven">' + esc(v.en) + '</b><span class="vru">' + esc(v.ru) + ' • ' + esc(v.tr) + '</span>' +
+      return '<div class="vrow"><span class="vnum">' + num + '</span><b class="ven">' + esc(v.en) + '</b><span class="vru">' + esc(v.ru) + '</span>' +
         '<button class="play-btn" data-audio="' + esc(v.audio) + '" data-word="' + esc(v.en) + '" aria-label="Listen: ' + esc(v.en) + '">▶</button></div>';
     }).join("");
   }
@@ -233,8 +232,7 @@
   function renderHome() {
     var t = D.topic;
     var soonRows = D.topicsSoon.map(function (g) {
-      return '<tr class="log-sem"><td colspan="3">' + esc(g.sem) + '</td></tr>' +
-        g.items.map(function (it) {
+        return g.items.map(function (it) {
           return '<tr><td data-label="\u0442\u0435\u043c\u0430">' + esc(it) + '</td><td data-label="\u0443\u0440\u043e\u0432\u0435\u043d\u044c">\u2014</td><td data-label="\u0441\u0442\u0430\u0442\u0443\u0441"><span class="muted">\u0441\u043a\u043e\u0440\u043e</span></td></tr>';
         }).join("");
     }).join("");
@@ -292,8 +290,8 @@
       '<section class="spread wide-side"><figure class="spread-photo"><img src="' + photoURL('icebreaker.jpg') + '" alt="Icebreaker"><figcaption>icebreaker \u2014 \u043b\u0435\u0434\u043e\u043a\u043e\u043b</figcaption></figure>' +
       '<div><div class="section-head"><span class="kicker">\u0432\u043e\u043a\u0430\u0431\u0443\u043b\u044f\u0440</span><h2>16 \u0441\u043b\u043e\u0432</h2>' +
       '<p class="muted">\u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u25b6, \u0447\u0442\u043e\u0431\u044b \u043f\u043e\u0441\u043b\u0443\u0448\u0430\u0442\u044c \u0441\u043b\u043e\u0432\u043e (\u0433\u043e\u043b\u043e\u0441 Helio, \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c 90).</p></div>' +
-      '<div class="vocab-log"><div class="vrow vhead"><span>\u2116</span><span>\u0441\u043b\u043e\u0432\u043e</span><span>\u043f\u0435\u0440\u0435\u0432\u043e\u0434 \u00b7 \u0442\u0440\u0430\u043d\u0441\u043a\u0440\u0438\u043f\u0446\u0438\u044f</span><span>\u0441\u043b\u0443\u0448\u0430\u0442\u044c</span></div>' +
-      vocabRows(0, 16) + '</div><p class="muted" style="margin-top:14px">' + esc(D.vocabExtra) + '</p></div></section>' +
+      '<div class="vocab-log"><div class="vrow vhead"><span>№</span><span>слово</span><span>перевод</span><span>слушать</span></div>' +
+      vocabRows(0, 16) + '</div></div></section>' +
       '<section><div class="section-head"><span class="kicker">\u0442\u0435\u043a\u0441\u0442 \u0443\u0440\u043e\u043a\u0430</span><h2>water transport and ships</h2></div>' +
       '<p class="pull">\u201cShips carry about 80% of all international trade goods.\u201d</p>' +
       '<div class="text-cols"><div>' +
@@ -307,8 +305,7 @@
       D.outcomes.map(function (o, i) { return '<div class="outcome-row"><span class="vnum">0' + (i + 1) + '</span><div><b>' + esc(o.title) + '</b><br>' + esc(o.desc) + '</div></div>'; }).join("") +
       '<p style="margin-top:16px"><b>\u0414\u043e\u043c\u0430\u0448\u043d\u0435\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u0435:</b> ' + esc(D.homework) + '</p></section>' +
       '<section class="spread" id="sessionCard"><div class="spread-side"><span class="kicker">\u0437\u0430\u0434\u0430\u043d\u0438\u044f \u0434\u043b\u044f \u0443\u0447\u0435\u043d\u0438\u043a\u043e\u0432</span><h3>\u043d\u0430\u0447\u0430\u0442\u044c \u0437\u0430\u0434\u0430\u043d\u0438\u044f</h3>' +
-      '<p class="muted">\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u043f\u0440\u043e\u0432\u0435\u0434\u0438\u0442\u0435 \u0443\u0440\u043e\u043a \u043f\u043e \u0441\u043b\u0430\u0439\u0434\u0430\u043c \u0438 \u0442\u0435\u043a\u0441\u0442\u0443. \u041a\u043e\u0433\u0434\u0430 \u0434\u043e\u0439\u0434\u0451\u0442\u0435 \u0434\u043e \u0437\u0430\u0434\u0430\u043d\u0438\u0439 \u2014 \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u00ab\u041d\u0430\u0447\u0430\u0442\u044c \u0437\u0430\u0434\u0430\u043d\u0438\u044f\u00bb: \u0441\u043e\u0437\u0434\u0430\u0441\u0442\u0441\u044f \u043d\u043e\u0432\u0430\u044f \u0441\u0435\u0441\u0441\u0438\u044f \u0438 QR-\u043a\u043e\u0434 \u0438\u043c\u0435\u043d\u043d\u043e \u043d\u0430 \u044d\u0442\u043e\u0442 \u0443\u0440\u043e\u043a. ' +
-      '\u0423\u0447\u0435\u043d\u0438\u043a\u0438 \u0441\u043a\u0430\u043d\u0438\u0440\u0443\u044e\u0442 \u043a\u043e\u0434, \u0432\u0432\u0435\u0434\u0443\u0442 \u0444\u0430\u043c\u0438\u043b\u0438\u044e \u0438 \u0433\u0440\u0443\u043f\u043f\u0443 \u0438 \u043f\u0440\u043e\u0439\u0434\u0443\u0442 5 \u0438\u043d\u0442\u0435\u0440\u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0445 \u0437\u0430\u0434\u0430\u043d\u0438\u0439 (30 \u0431\u0430\u043b\u043b\u043e\u0432). \u041e\u0446\u0435\u043d\u043a\u0438 \u043f\u043e\u044f\u0432\u044f\u0442\u0441\u044f \u0432 \u0442\u0430\u0431\u043b\u0438\u0446\u0435 \u043d\u0438\u0436\u0435 \u043f\u043e\u0441\u043b\u0435 \u043a\u043d\u043e\u043f\u043a\u0438 \u00ab\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c\u00bb.</p></div>' +
+      '</div>' +
       '<div class="spread-main"><p><button class="btn" id="startSession">\u041d\u0430\u0447\u0430\u0442\u044c \u0437\u0430\u0434\u0430\u043d\u0438\u044f \u2014 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0441\u0435\u0441\u0441\u0438\u044e \u0438 QR-\u043a\u043e\u0434</button> ' +
       '<span id="resumeBox"></span></p>' +
       '<div id="sessionBox"></div></div></section>' +
