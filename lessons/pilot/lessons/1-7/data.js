@@ -7,8 +7,7 @@ window.ME_DATA = {
     titleEn: "Ship's Crew. Visiting a Ship",
     titleRu: "Экипаж судна. Посещение судна",
     course: "СГ.02 Иностранный язык в профессиональной деятельности",
-    spec: "26.02.03 Судовождение",
-    level: "A2"
+    spec: "26.02.03 Судовождение"
   },
   goals: [
     "Узнать экипаж: звания и три департамента.",
@@ -26,24 +25,24 @@ window.ME_DATA = {
     { en: "cabin", ru: "каюта", audio: "audio/vocab/08.mp3" },
     { en: "galley", ru: "камбуз", audio: "audio/vocab/09.mp3" },
     { en: "watch", ru: "вахта", audio: "audio/vocab/10.mp3" },
-    { en: "duty", ru: "обязанность; дежурство", audio: "audio/vocab/11.mp3" },
+    { en: "watchkeeping", ru: "несение вахты", audio: "audio/vocab/11.mp3" },
     { en: "logbook", ru: "судовой журнал", audio: "audio/vocab/12.mp3" },
-    { en: "visitor", ru: "посетитель, гость судна", audio: "audio/vocab/13.mp3" },
-    { en: "uniform", ru: "форма (форменная одежда)", audio: "audio/vocab/14.mp3" },
+    { en: "seafarer", ru: "моряк", audio: "audio/vocab/13.mp3" },
+    { en: "safety briefing", ru: "инструктаж по безопасности", audio: "audio/vocab/14.mp3" },
     { en: "to sign on", ru: "подписать контракт; приступить к работе на судне", audio: "audio/vocab/15.mp3" },
     { en: "to show around", ru: "показывать судно; проводить экскурсию", audio: "audio/vocab/16.mp3" }
   ],
   textAudio: { src: "audio/full-text-helio.mp3" },
   text: [
-    "A ship cannot sail without its crew — the people who work on the ship. Every crew member has a rank and a duty. The Master is the captain.",
-    "There are three departments on a ship. The Deck Department works on the bridge and on deck. The Chief Officer is its head. The Second and Third Officers keep watch on the bridge. The Bosun and Able Seamen work on the deck.",
-    "The Engine Department works in the engine room. Its head is the Chief Engineer. The engineers look after the main engine and the pumps.",
-    "The Catering Department works in the galley and the messroom. The cook prepares meals, and the steward serves them. Every crew member has a small cabin.",
-    "A cadet is a young crew member. He learns the work of the officers on the ship. A new crew member must sign on for six months. He wears the company uniform.",
-    "People often visit a ship, but a visitor must ask for permission first. Then visitors go on board by the gangway, and a crew member meets them there.",
-    "Before the visit, the visitor gets a safety briefing and puts on a safety helmet and a lifejacket. They keep the visitor safe.",
-    "The Chief Officer shows the visitor around the ship: first the bridge, then the engine room. On the bridge, the visitor can see the logbook. He writes the visit in the logbook.",
-    "Then the visitor goes down the gangway and leaves the ship. A visit is a good way to learn about life at sea."
+    "No ship can sail without her crew — the seafarers on board. Every crew member holds a rank, and each rank has its duties, from the Master, who commands the ship, to the youngest cadet.",
+    "The crew is divided into three departments. The Deck Department, headed by the Chief Officer, works on the bridge and on deck, where the Second and Third Officers keep watch and the Bosun's team handles the anchors.",
+    "Below deck, the Engine Department looks after the main engine and pumps. It is headed by the Chief Engineer, whose engineers stand watchkeeping duty in the engine room day and night.",
+    "The Catering Department looks after life on board: the cook prepares meals in the galley and the steward serves them in the messroom, and every seafarer returns after watch to his cabin.",
+    "A cadet is a young seafarer who is still learning the officer's job. Before he signs on for his first six-month contract, he is shown around the ship and told where his cabin is.",
+    "Ships are often visited in port, but no visitor may go on board without the Master's permission. Then visitors come up the gangway and are met by a crew member.",
+    "Before the tour begins, every visitor must attend a safety briefing and put on a safety helmet and a lifejacket. Visitors must stay with their guide and keep clear of moving machinery.",
+    "The Chief Officer usually shows visitors around the ship: first the bridge, where the logbook is kept and the visit is recorded, and then the engine room, where the duty engineer explains how the main engine is started.",
+    "When the tour is over, the visitors go down the gangway and the visit is entered in the logbook. For a cadet, it is the first look at life at sea."
   ],
   outcomes: [
     { title: "Называть звания экипажа", desc: "Master, Chief Officer, Second/Third Officer, Chief Engineer, Bosun, Able Seaman, cook, steward, cadet." },
@@ -54,46 +53,57 @@ window.ME_DATA = {
   ],
   homework: "Пересказ текста «Ship's Crew. Visiting a Ship» с использованием слов урока.",
   discussion: [
-    "Who is the head of the Deck Department?",
-    "What does the Chief Engineer do?",
-    "What does a cadet do on the ship?",
-    "What must a visitor do before going on board?",
-    "What can a visitor see on the bridge?"
+    "Who is in command of the whole ship, and who heads the Deck Department?",
+    "What is the Engine Department responsible for?",
+    "What must visitors do before they go on board?",
+    "What does the Chief Officer show visitors on the tour?",
+    "What is written in the logbook after a visit?"
   ],
   /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2. */
   tasks: {
     maxScore: 30,
     trueFalse: [
-      { s: "The Master is the captain of the ship.", a: true },
-      { s: "The Chief Officer is the head of the Engine Department.", a: false },
-      { s: "The Second and Third Officers keep watch on the bridge.", a: true },
-      { s: "The cook works in the engine room.", a: false },
-      { s: "A visitor can go on board without permission.", a: false },
-      { s: "The Chief Officer writes the visit in the logbook.", a: true }
+      { s: "The Master is in command of the whole ship.", a: true },
+      { s: "The Deck Department is headed by the Chief Engineer.", a: false },
+      { s: "The Chief Engineer's engineers stand watchkeeping duty in the engine room.", a: true },
+      { s: "A visitor may go on board without the Master's permission.", a: false },
+      { s: "The visit is recorded in the logbook.", a: true },
+      { s: "The steward prepares meals in the galley.", a: false }
     ],
     matching: [
       { word: "crew member", def: "a person who works on a ship" },
-      { word: "rank", def: "the position of a crew member on a ship" },
       { word: "gangway", def: "the stairs from the quay to the ship" },
-      { word: "safety helmet", def: "it protects your head on the ship" },
-      { word: "lifejacket", def: "it keeps you afloat in the water" },
-      { word: "messroom", def: "the room where the crew eats" },
-      { word: "galley", def: "the kitchen on a ship" },
-      { word: "logbook", def: "the book where the officer writes about the ship and the visit" }
+      { word: "safety briefing", def: "instructions that tell visitors how to stay safe on board" },
+      { word: "seafarer", def: "a person who lives and works at sea" },
+      { word: "watchkeeping", def: "the work of keeping watch on the bridge or in the engine room" },
+      { word: "logbook", def: "the book in which the officer records events on the ship" }
     ],
-    diagramTerms: ["bridge", "funnel", "bow", "deck", "hull", "propeller", "stern", "anchor"],
+    diagram: {
+      markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
+      options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
+    },
     gaps: [
-      { parts: ["Every crew member has a ", " and a duty."], options: ["rank", "cabin", "watch"], answer: "rank" },
-      { parts: ["The Second and Third Officers keep ", " on the bridge."], options: ["watch", "duty", "rank"], answer: "watch" },
-      { parts: ["The visitor puts on a safety helmet and a ", "."], options: ["lifejacket", "uniform", "logbook"], answer: "lifejacket" },
-      { parts: ["The Chief Officer writes the visit in the ", "."], options: ["logbook", "gangway", "messroom"], answer: "logbook" }
+      { parts: ["Every crew member holds a ", ", and each rank has its duties, from the Master, who commands the ship, to the youngest cadet."], options: ["rank", "cabin", "watch"], answer: "rank" },
+      { parts: ["It is headed by the Chief Engineer, whose engineers stand ", " duty in the engine room day and night."], options: ["watchkeeping", "safety", "catering"], answer: "watchkeeping" },
+      { parts: ["Before the tour begins, every visitor must attend a ", " and put on a safety helmet and a lifejacket."], options: ["safety briefing", "muster station", "watchkeeping"], answer: "safety briefing" },
+      { parts: ["The Chief Officer usually shows visitors around the ship: first the bridge, where the logbook is kept and the visit is recorded, and then the engine room, where the duty engineer explains how the main engine is ", "."], options: ["started", "stopped", "painted"], answer: "started" }
     ],
     quiz: [
-      { q: "Who is in command of the whole ship?", options: ["The Master (Captain)", "The Chief Officer", "The Bosun", "The Chief Engineer"], answer: 0 },
-      { q: "Where does the cook work?", options: ["In the engine room", "In the galley", "On the bridge", "In the cabin"], answer: 1 },
-      { q: "What must a visitor ask for before the visit?", options: ["Permission to go on board", "A lifejacket", "A cabin", "A uniform"], answer: 0 },
-      { q: "Where does the visitor go first on the tour?", options: ["To the engine room", "To the galley", "To the bridge", "To the messroom"], answer: 2 }
-    ]
+      { q: "Who is in command of the whole ship?", options: ["The Master", "The Chief Officer", "The Bosun", "The Chief Engineer"], answer: 0 },
+      { q: "Which department looks after the main engine and pumps?", options: ["The Deck Department", "The Catering Department", "The Engine Department", "The Bridge Department"], answer: 2 },
+      { q: "What must every visitor attend before the tour begins?", options: ["A safety briefing", "A watch", "A muster drill", "A medical check"], answer: 0 },
+      { q: "Where is the visit recorded?", options: ["In the visitor list", "In the muster list", "On the gangway", "In the logbook"], answer: 3 }
+    ],
+    logbook: {
+      heading: "08:00 UTC — DECK LOGBOOK ENTRY (M/V CAPE RAY)",
+      parts: ["Visitors came on board by the gangway at 08:00. Safety briefing given by the ", "{0}", "; helmets and lifejackets issued to all guests. Party shown around the ship: bridge first, where the visit was recorded in the ", "{1}", ", then the engine room. The duty engineer explained how the main engine is started. At 10:30 the visitors went down the ", "{2}", " and left the ship. The Master was informed that the visit had finished ", "{3}", "."],
+      gaps: [
+        { options: ["Chief Officer", "Chief Engineer", "Bosun"], answer: "Chief Officer" },
+        { options: ["logbook", "messroom", "galley"], answer: "logbook" },
+        { options: ["gangway", "forecastle", "funnel"], answer: "gangway" },
+        { options: ["without incident", "without permission", "without delay"], answer: "without incident" }
+      ]
+    }
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
@@ -106,7 +116,7 @@ window.ME_DATA = {
     s5: [["galley.jpg", "galley — камбуз"], ["cabin.jpg", "cabin — каюта"]],
     s6: [["engine-room.jpg", "engine room — машинное отделение"], ["lifejacket.jpg", "lifejacket — спасательный жилет"]]
   },
-  pull: "“A ship cannot sail without its crew.”",
+  pull: "“No ship can sail without her crew.”",
   slideTitles: {
     s2: "crew and boarding — экипаж и посадка",
     s3: "life on board — жизнь на судне",
