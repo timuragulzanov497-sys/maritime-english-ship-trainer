@@ -8,9 +8,11 @@
  * Routes:
  *   POST   /api/session                 {topic}            -> {code}
  *   GET    /api/session/:code           -> {code, topic, createdAt} | 404
- *   POST   /api/session/:code/submit    {surname, group, score, max, pct, grade, seconds} -> {ok}
+ *   POST   /api/session/:code/submit    {surname, group, score, max, pct, grade} -> {ok}
  *   GET    /api/session/:code/results   -> [results]
- *   DELETE /api/session/:code           -> deletes session + its results
+ *   POST   /api/session/:code/progress  {surname, group, currentTask, answered, total, perTask, startedAt, updatedAt} -> {ok}
+ *   GET    /api/session/:code/progress  -> [progress records]
+ *   DELETE /api/session/:code           -> deletes session + its results + progress
  */
 const TTL = 86400; // 24 hours
 
@@ -75,7 +77,7 @@ export default {
       const result = {
         id, surname: String(body.surname).slice(0, 60), group: String(body.group).slice(0, 40),
         score: body.score, max: body.max || 30, pct: body.pct, grade: body.grade,
-        seconds: body.seconds || 0, submittedAt: new Date().toISOString(),
+        submittedAt: new Date().toISOString(),
       };
       await env.ME_SESSIONS.put("result:" + c + ":" + id, JSON.stringify(result), { expirationTtl: TTL });
       return json({ ok: true, id });
@@ -92,11 +94,41 @@ export default {
       out.sort((a, b) => (a.submittedAt || "").localeCompare(b.submittedAt || ""));
       return json(out);
     }
+    // POST /api/session/:code/progress — student live progress (upsert by surname+group)
+    if (request.method === "POST" && parts[3] === "progress") {
+      if (!(await env.ME_SESSIONS.get(key))) return json({ error: "session not found" }, 404);
+      const body = await request.json().catch(() => null);
+      if (!body || !body.surname || !body.group || typeof body.answered !== "number") {
+        return json({ error: "bad progress" }, 400);
+      }
+      const pkey = "progress:" + c + ":" + encodeURIComponent(body.surname) + "|" + encodeURIComponent(body.group);
+      const rec = {
+        surname: String(body.surname).slice(0, 60), group: String(body.group).slice(0, 40),
+        currentTask: body.currentTask || null, answered: body.answered, total: body.total || 30,
+        perTask: body.perTask || {}, startedAt: body.startedAt || null, updatedAt: body.updatedAt || Date.now(),
+      };
+      await env.ME_SESSIONS.put(pkey, JSON.stringify(rec), { expirationTtl: TTL });
+      return json({ ok: true });
+    }
+    // GET /api/session/:code/progress — all live progress records for the session
+    if (request.method === "GET" && parts[3] === "progress") {
+      if (!(await env.ME_SESSIONS.get(key))) return json({ error: "session not found" }, 404);
+      const list = await env.ME_SESSIONS.list({ prefix: "progress:" + c + ":" });
+      const out = [];
+      for (const k of list.keys) {
+        const raw = await env.ME_SESSIONS.get(k.name);
+        if (raw) out.push(JSON.parse(raw));
+      }
+      out.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return json(out);
+    }
     // DELETE /api/session/:code — finish lesson
     if (request.method === "DELETE" && parts.length === 3) {
       await env.ME_SESSIONS.delete(key);
       const list = await env.ME_SESSIONS.list({ prefix: "result:" + c + ":" });
       for (const k of list.keys) await env.ME_SESSIONS.delete(k.name);
+      const listP = await env.ME_SESSIONS.list({ prefix: "progress:" + c + ":" });
+      for (const k of listP.keys) await env.ME_SESSIONS.delete(k.name);
       return json({ ok: true });
     }
     return json({ error: "not found" }, 404);
