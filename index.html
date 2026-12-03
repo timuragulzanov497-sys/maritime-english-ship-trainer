@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maritime English: Ship Parts & Vessel Types Trainer (Exam Mode)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --blue: #1e5688;
+    --light-blue: #e8f1f8;
+    --accent: #d97706;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --border: #cbd5e1;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-title h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.5px; }
+  .header-title p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+  
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .badge-box {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.35);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .timer-warning {
+    background: #b91c1c !important;
+    border-color: #fca5a5 !important;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+  }
+  .reset-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.2s;
+  }
+  .reset-btn:hover { background: #dc2626; }
+
+  .container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 0 20px 50px;
+  }
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--navy);
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: var(--light-blue); }
+  .tab-btn.active {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+  }
+  .module {
+    display: none;
+    background: var(--card);
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .module.active { display: block; }
+  h2 {
+    margin-top: 0;
+    color: var(--navy);
+    border-bottom: 2px solid var(--light-blue);
+    padding-bottom: 10px;
+  }
+  .instruction {
+    background: var(--light-blue);
+    padding: 12px 16px;
+    border-left: 4px solid var(--blue);
+    border-radius: 4px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  /* Exam Banner */
+  .exam-banner {
+    background: #fffbeb;
+    border: 1px solid #f59e0b;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .student-inputs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .student-inputs input, .student-inputs select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  .exam-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Module 1: SVG Diagram */
+  .diagram-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  svg.ship-svg {
+    width: 100%;
+    max-width: 820px;
+    height: auto;
+    background: #e0f2fe;
+    border-radius: 8px;
+    border: 1px solid #bae6fd;
+  }
+  .hotspot { cursor: pointer; transition: transform 0.15s; }
+  .hotspot circle { fill: var(--accent); stroke: white; stroke-width: 2; }
+  .hotspot text { fill: white; font-size: 12px; font-weight: bold; text-anchor: middle; dominant-baseline: central; }
+  .hotspot.selected circle { fill: var(--navy); stroke: #fbbf24; stroke-width: 3; }
+  .hotspot.solved circle { fill: var(--green); }
+
+  .diagram-controls {
+    width: 100%;
+    max-width: 820px;
+    background: #f8fafc;
+    padding: 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .selected-pin-info { font-weight: bold; color: var(--navy); font-size: 1.05rem; }
+  select, input[type="text"] {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  button.action-btn {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  button.action-btn:hover { background: var(--navy); }
+  button.action-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  button.finish-btn {
+    background: var(--green);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  button.finish-btn:hover { background: #166534; }
+
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 820px;
+  }
+  .part-status {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+    background: white;
+    cursor: pointer;
+  }
+  .part-status.active-item { border-color: var(--navy); background: var(--light-blue); }
+  .part-status.done { background: var(--green-bg); border-color: var(--green); color: var(--green); font-weight: 600; }
+
+  /* Module 2: Quiz */
+  .quiz-item {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .quiz-q { font-weight: 600; margin-bottom: 10px; color: var(--navy); }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    background: #f8fafc;
+    text-align: left;
+    font-size: 0.95rem;
+    transition: 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) { background: var(--light-blue); }
+  .quiz-opt.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); font-weight: 600; }
+  .quiz-opt.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 500; }
+
+  /* Module 3: Matching */
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 15px;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+  }
+  .vessel-name { font-weight: 700; color: var(--navy); font-size: 1.05rem; }
+
+  /* Module 4: Logbook Fill-in */
+  .logbook-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    padding: 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1rem;
+    line-height: 2.1;
+  }
+  .blank-select {
+    font-family: 'Segoe UI', sans-serif;
+    font-weight: 600;
+    color: var(--navy);
+    background: white;
+    border: 1px solid var(--blue);
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+  .status-msg { font-weight: bold; margin-top: 12px; }
+
+  /* Modal Result Report */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 41, 66, 0.75);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .modal-card {
+    background: white;
+    max-width: 520px;
+    width: 100%;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+  .modal-card h2 { border: none; margin-bottom: 5px; }
+  .grade-circle {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    font-size: 2rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 15px auto;
+  }
+  .report-details {
+    text-align: left;
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin: 15px 0;
+    font-size: 0.95rem;
+  }
+  .report-details p { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <h1>MARITIME ENGLISH: VESSEL STRUCTURE TRAINER</h1>
+    <p>2nd Year Navigation Cadets | IMO SMCP &amp; Ship Terminology</p>
+  </div>
+  <div class="header-controls">
+    <div class="badge-box" id="timer-box">⏱️ <span id="timer-display">15:00</span></div>
+    <div class="badge-box">Score: <span id="total-score">0</span> / <span id="max-score">24</span></div>
+    <button class="reset-btn" onclick="resetTrainer()">🔄 Reset Exam</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Exam Control Bar -->
+  <div class="exam-banner">
+    <div class="student-inputs">
+      <input type="text" id="cadet-name" placeholder="Cadet Name / Фамилия И.О.">
+      <input type="text" id="cadet-group" placeholder="Group / Группа" style="width: 130px;">
+      <select id="time-preset" onchange="changeTimerPreset()">
+        <option value="900">15 min (Standard)</option>
+        <option value="600">10 min (Express)</option>
+        <option value="1200">20 min (Extended)</option>
+      </select>
+    </div>
+    <div class="exam-actions">
+      <button class="action-btn" id="start-timer-btn" onclick="toggleTimer()">▶ Start Timer</button>
+      <button class="finish-btn" onclick="finishExam()">✅ Finish &amp; Show Result</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('mod1', this)">1. Ship Diagram (10 pts)</button>
+    <button class="tab-btn" onclick="openTab('mod2', this)">2. IMO SMCP Quiz (6 pts)</button>
+    <button class="tab-btn" onclick="openTab('mod3', this)">3. Vessel Types Match (4 pts)</button>
+    <button class="tab-btn" onclick="openTab('mod4', this)">4. Watchkeeping Context (4 pts)</button>
+  </div>
+
+  <!-- MODULE 1: INTERACTIVE DIAGRAM -->
+  <div id="mod1" class="module active">
+    <h2>Module 1: Interactive Ship Anatomy</h2>
+    <div class="instruction">
+      Click on a numbered marker (1–10) on the vessel diagram below, then choose the correct maritime term from the dropdown list and click <strong>Check Part</strong>.
+    </div>
+
+    <div class="diagram-wrapper">
+      <svg class="ship-svg" viewBox="0 0 800 320">
+        <!-- Sky & Sea -->
+        <rect x="0" y="220" width="800" height="100" fill="#0284c7" opacity="0.85"/>
+        <line x1="0" y1="220" x2="800" y2="220" stroke="#0369a1" stroke-width="3"/>
+
+        <!-- Hull -->
+        <path d="M 110 160 L 650 160 L 730 140 L 690 235 L 130 235 L 105 200 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+        <!-- Red Boot-topping / Bottom -->
+        <path d="M 122 220 L 696 220 L 690 235 L 130 235 Z" fill="#b91c1c"/>
+        <!-- Bulbous Bow -->
+        <path d="M 690 218 C 725 218, 730 238, 690 235 Z" fill="#b91c1c"/>
+
+        <!-- Forecastle Deck -->
+        <path d="M 610 140 L 730 140 L 715 160 L 610 160 Z" fill="#334155"/>
+        <!-- Anchor -->
+        <circle cx="675" cy="175" r="5" fill="#94a3b8"/>
+        <path d="M 675 180 L 675 195 M 667 190 Q 675 200 683 190" stroke="#cbd5e1" stroke-width="3" fill="none"/>
+
+        <!-- Cargo Holds / Hatches -->
+        <rect x="330" y="145" width="75" height="15" fill="#64748b" stroke="#334155"/>
+        <rect x="425" y="145" width="75" height="15" fill="#64748b" stroke="#334155"/>
+        <rect x="520" y="145" width="75" height="15" fill="#64748b" stroke="#334155"/>
+
+        <!-- Superstructure & Bridge -->
+        <rect x="170" y="105" width="110" height="55" fill="#f8fafc" stroke="#94a3b8"/>
+        <rect x="185" y="75" width="85" height="30" fill="#f8fafc" stroke="#94a3b8"/>
+        <!-- Wheelhouse / Bridge Wings -->
+        <rect x="175" y="55" width="105" height="20" fill="#e2e8f0" stroke="#64748b"/>
+        <rect x="195" y="60" width="75" height="8" fill="#0ea5e9"/>
+
+        <!-- Funnel -->
+        <path d="M 145 105 L 155 60 L 175 60 L 180 105 Z" fill="#d97706" stroke="#92400e"/>
+        <rect x="153" y="60" width="23" height="8" fill="#0f172a"/>
+
+        <!-- Rudder & Propeller -->
+        <rect x="98" y="205" width="12" height="32" fill="#475569"/>
+        <ellipse cx="116" cy="222" rx="4" ry="13" fill="#f59e0b"/>
+
+        <!-- Markers 1 to 10 -->
+        <g class="hotspot selected" id="pin-1" onclick="selectPin(1)">
+          <circle cx="715" cy="150" r="14"/><text x="715" y="150">1</text>
+        </g>
+        <g class="hotspot" id="pin-2" onclick="selectPin(2)">
+          <circle cx="710" cy="227" r="14"/><text x="710" y="227">2</text>
+        </g>
+        <g class="hotspot" id="pin-3" onclick="selectPin(3)">
+          <circle cx="675" cy="188" r="14"/><text x="675" y="188">3</text>
+        </g>
+        <g class="hotspot" id="pin-4" onclick="selectPin(4)">
+          <circle cx="635" cy="145" r="14"/><text x="635" y="145">4</text>
+        </g>
+        <g class="hotspot" id="pin-5" onclick="selectPin(5)">
+          <circle cx="462" cy="152" r="14"/><text x="462" y="152">5</text>
+        </g>
+        <g class="hotspot" id="pin-6" onclick="selectPin(6)">
+          <circle cx="230" cy="65" r="14"/><text x="230" y="65">6</text>
+        </g>
+        <g class="hotspot" id="pin-7" onclick="selectPin(7)">
+          <circle cx="162" cy="82" r="14"/><text x="162" y="82">7</text>
+        </g>
+        <g class="hotspot" id="pin-8" onclick="selectPin(8)">
+          <circle cx="115" cy="175" r="14"/><text x="115" y="175">8</text>
+        </g>
+        <g class="hotspot" id="pin-9" onclick="selectPin(9)">
+          <circle cx="102" cy="220" r="14"/><text x="102" y="220">9</text>
+        </g>
+        <g class="hotspot" id="pin-10" onclick="selectPin(10)">
+          <circle cx="380" cy="233" r="14"/><text x="380" y="233">10</text>
+        </g>
+      </svg>
+
+      <div class="diagram-controls">
+        <div class="selected-pin-info" id="pin-label">Selected Marker: #1</div>
+        <div>
+          <select id="part-select">
+            <option value="">-- Choose Ship Part --</option>
+            <option value="Anchor">Anchor</option>
+            <option value="Bow">Bow</option>
+            <option value="Bridge / Wheelhouse">Bridge / Wheelhouse</option>
+            <option value="Bulbous bow">Bulbous bow</option>
+            <option value="Cargo hold">Cargo hold</option>
+            <option value="Forecastle">Forecastle</option>
+            <option value="Funnel">Funnel</option>
+            <option value="Keel">Keel</option>
+            <option value="Rudder">Rudder</option>
+            <option value="Stern">Stern</option>
+          </select>
+          <button class="action-btn" id="check-part-btn" onclick="checkDiagramPart()">Check Part</button>
+        </div>
+        <div id="diagram-feedback" style="width: 100%; font-weight: 600;"></div>
+      </div>
+
+      <div class="parts-grid" id="parts-checklist"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 2: IMO SMCP QUIZ -->
+  <div id="mod2" class="module">
+    <h2>Module 2: Navigation &amp; Ship Structure Quiz</h2>
+    <div class="instruction">
+      Select the single best answer for each question based on standard maritime terminology (IMO SMCP). Each correct answer awards 1 point.
+    </div>
+    <div id="quiz-container"></div>
+  </div>
+
+  <!-- MODULE 3: VESSEL TYPES -->
+  <div id="mod3" class="module">
+    <h2>Module 3: Vessel Types &amp; Functions</h2>
+    <div class="instruction">
+      Match each vessel type with its primary operational purpose, then click <strong>Verify Matches</strong>.
+    </div>
+
+    <div class="match-row">
+      <div class="vessel-name">1. Bulk Carrier</div>
+      <select id="match-1">
+        <option value="">-- Select Description --</option>
+        <option value="gas">Designed to transport liquefied natural gas at cryogenic temperatures.</option>
+        <option value="bulk">Carries unpackaged dry cargo such as grain, coal, or iron ore in large holds.</option>
+        <option value="roro">Equipped with built-in ramps so wheeled cargo can be driven on and off.</option>
+        <option value="tug">Powerful auxiliary vessel used for maneuvering large ships in ports.</option>
+      </select>
+    </div>
+
+    <div class="match-row">
+      <div class="vessel-name">2. Ro-Ro Vessel</div>
+      <select id="match-2">
+        <option value="">-- Select Description --</option>
+        <option value="gas">Designed to transport liquefied natural gas at cryogenic temperatures.</option>
+        <option value="bulk">Carries unpackaged dry cargo such as grain, coal, or iron ore in large holds.</option>
+        <option value="roro">Equipped with built-in ramps so wheeled cargo can be driven on and off.</option>
+        <option value="tug">Powerful auxiliary vessel used for maneuvering large ships in ports.</option>
+      </select>
+    </div>
+
+    <div class="match-row">
+      <div class="vessel-name">3. LNG Tanker</div>
+      <select id="match-3">
+        <option value="">-- Select Description --</option>
+        <option value="gas">Designed to transport liquefied natural gas at cryogenic temperatures.</option>
+        <option value="bulk">Carries unpackaged dry cargo such as grain, coal, or iron ore in large holds.</option>
+        <option value="roro">Equipped with built-in ramps so wheeled cargo can be driven on and off.</option>
+        <option value="tug">Powerful auxiliary vessel used for maneuvering large ships in ports.</option>
+      </select>
+    </div>
+
+    <div class="match-row">
+      <div class="vessel-name">4. Tugboat</div>
+      <select id="match-4">
+        <option value="">-- Select Description --</option>
+        <option value="gas">Designed to transport liquefied natural gas at cryogenic temperatures.</option>
+        <option value="bulk">Carries unpackaged dry cargo such as grain, coal, or iron ore in large holds.</option>
+        <option value="roro">Equipped with built-in ramps so wheeled cargo can be driven on and off.</option>
+        <option value="tug">Powerful auxiliary vessel used for maneuvering large ships in ports.</option>
+      </select>
+    </div>
+
+    <button class="action-btn" id="verify-match-btn" onclick="checkMatches()">Verify Matches</button>
+    <div id="match-feedback" class="status-msg"></div>
+  </div>
+
+  <!-- MODULE 4: WATCHKEEPING LOGBOOK -->
+  <div id="mod4" class="module">
+    <h2>Module 4: Officer of the Watch (OOW) Logbook</h2>
+    <div class="instruction">
+      Complete the deck logbook entry using the appropriate maritime terms, then click <strong>Submit Logbook</strong>.
+    </div>
+
+    <div class="logbook-box">
+      <strong>08:00 UTC — DECK LOGBOOK ENTRY (M/V ATLANTIC STAR)</strong><br>
+      Vessel approaching pilot station. Bosun and deck crew stationed at the 
+      <select id="log-1" class="blank-select">
+        <option value="">[select]</option>
+        <option value="forecastle">forecastle</option>
+        <option value="funnel">funnel</option>
+        <option value="keel">keel</option>
+      </select> 
+      to prepare the anchors for letting go. Second Officer verified steering gear and tested the 
+      <select id="log-2" class="blank-select">
+        <option value="">[select]</option>
+        <option value="galley">galley</option>
+        <option value="rudder">rudder</option>
+        <option value="hold">cargo hold</option>
+      </select> 
+      hard-over to port and starboard. Pilot boat sighted approaching on the 
+      <select id="log-3" class="blank-select">
+        <option value="">[select]</option>
+        <option value="starboard">starboard</option>
+        <option value="astern">astern</option>
+        <option value="bulb">bulbous bow</option>
+      </select> 
+      side (right-hand side). Watertight doors and all 
+      <select id="log-4" class="blank-select">
+        <option value="">[select]</option>
+        <option value="bulkheads">bulkheads</option>
+        <option value="masts">masts</option>
+        <option value="propellers">propellers</option>
+      </select> 
+      inspected and secured prior to port entry.
+    </div>
+    <br>
+    <button class="action-btn" id="submit-log-btn" onclick="checkLogbook()">Submit Logbook</button>
+    <div id="log-feedback" class="status-msg"></div>
+  </div>
+
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-overlay" id="result-modal">
+  <div class="modal-card">
+    <h2>EXAMINATION REPORT</h2>
+    <p style="color: #64748b; margin-top: 0;">Maritime English: Ship Parts &amp; Vessel Types</p>
+    <div class="grade-circle" id="modal-grade">5</div>
+    <div class="report-details">
+      <p><strong>Cadet:</strong> <span id="rep-name">—</span></p>
+      <p><strong>Group:</strong> <span id="rep-group">—</span></p>
+      <p><strong>Final Score:</strong> <span id="rep-score">0 / 24</span> (<span id="rep-percent">0%</span>)</p>
+      <p><strong>Time Used:</strong> <span id="rep-time">00:00</span></p>
+      <p><strong>Assessment:</strong> <span id="rep-status">—</span></p>
+    </div>
+    <button class="action-btn" onclick="closeModal()">Close Report</button>
+    <button class="reset-btn" onclick="resetTrainer()">Reset for Next Cadet</button>
+  </div>
+</div>
+
+<script>
+  let score = 0;
+  let examFinished = false;
+
+  // Timer variables
+  let initialSeconds = 900;
+  let timeRemaining = 900;
+  let timerInterval = null;
+  let timerRunning = false;
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function changeTimerPreset() {
+    if (timerRunning) return;
+    initialSeconds = parseInt(document.getElementById('time-preset').value, 10);
+    timeRemaining = initialSeconds;
+    document.getElementById('timer-display').textContent = formatTime(timeRemaining);
+    document.getElementById('timer-box').classList.remove('timer-warning');
+  }
+
+  function toggleTimer() {
+    if (examFinished) return;
+    const btn = document.getElementById('start-timer-btn');
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      btn.textContent = "▶ Resume Timer";
+    } else {
+      timerRunning = true;
+      btn.textContent = "⏸ Pause Timer";
+      document.getElementById('time-preset').disabled = true;
+      timerInterval = setInterval(() => {
+        if (timeRemaining > 0) {
+          timeRemaining--;
+          document.getElementById('timer-display').textContent = formatTime(timeRemaining);
+          if (timeRemaining <= 60) {
+            document.getElementById('timer-box').classList.add('timer-warning');
+          }
+        } else {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          alert("Time is up! Submitting your exam results automatically.");
+          finishExam();
+        }
+      }, 1000);
+    }
+  }
+
+  function addScore(pts) {
+    score += pts;
+    document.getElementById('total-score').textContent = score;
+  }
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // --- MODULE 1 LOGIC ---
+  const diagramAnswers = {
+    1: "Bow",
+    2: "Bulbous bow",
+    3: "Anchor",
+    4: "Forecastle",
+    5: "Cargo hold",
+    6: "Bridge / Wheelhouse",
+    7: "Funnel",
+    8: "Stern",
+    9: "Rudder",
+    10: "Keel"
+  };
+  let currentPin = 1;
+  let solvedPins = {};
+
+  function renderChecklist() {
+    const grid = document.getElementById('parts-checklist');
+    grid.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const div = document.createElement('div');
+      div.className = 'part-status' + (solvedPins[i] ? ' done' : (i === currentPin ? ' active-item' : ''));
+      div.textContent = solvedPins[i] ? `#${i}: ${diagramAnswers[i]} ✓` : `#${i}: [Unidentified]`;
+      div.onclick = () => selectPin(i);
+      grid.appendChild(div);
+    }
+  }
+
+  function selectPin(num) {
+    currentPin = num;
+    document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('selected'));
+    document.getElementById(`pin-${num}`).classList.add('selected');
+    document.getElementById('pin-label').textContent = `Selected Marker: #${num}`;
+    document.getElementById('diagram-feedback').textContent = '';
+    document.getElementById('part-select').value = solvedPins[num] ? diagramAnswers[num] : '';
+    renderChecklist();
+  }
+
+  function checkDiagramPart() {
+    if (examFinished) return;
+    if (!timerRunning && timeRemaining === initialSeconds) toggleTimer(); // Auto-start timer on first interaction
+
+    const chosen = document.getElementById('part-select').value;
+    const fb = document.getElementById('diagram-feedback');
+    if (!chosen) {
+      fb.style.color = '#b91c1c';
+      fb.textContent = 'Please select a term from the dropdown list first.';
+      return;
+    }
+    if (solvedPins[currentPin]) {
+      fb.style.color = '#15803d';
+      fb.textContent = 'Already solved! Choose another marker.';
+      return;
+    }
+    if (chosen === diagramAnswers[currentPin]) {
+      solvedPins[currentPin] = true;
+      document.getElementById(`pin-${currentPin}`).classList.add('solved');
+      addScore(1);
+      fb.style.color = '#15803d';
+      fb.textContent = `Correct! Marker #${currentPin} is the ${chosen}. (+1 pt)`;
+      renderChecklist();
+      for (let i = 1; i <= 10; i++) {
+        if (!solvedPins[i]) { selectPin(i); break; }
+      }
+    } else {
+      fb.style.color = '#b91c1c';
+      fb.textContent = `Incorrect. Marker #${currentPin} is not the ${chosen}. Try again!`;
+    }
+  }
+
+  // --- MODULE 2 LOGIC ---
+  const quizData = [
+    {
+      q: "1. When facing forward toward the bow, which side of the vessel is the 'port side'?",
+      options: ["The left-hand side (red navigation light)", "The right-hand side (green navigation light)", "The rearmost section of the hull"],
+      correct: 0,
+      exp: "Port is always the left side when facing forward."
+    },
+    {
+      q: "2. What is the primary hydrodynamic purpose of a bulbous bow?",
+      options: ["To store extra anchor chain", "To reduce wave-making resistance and improve fuel efficiency", "To house the emergency steering gear"],
+      correct: 1,
+      exp: "A bulbous bow modifies water flow around the hull to reduce drag."
+    },
+    {
+      q: "3. Which internal vertical partitions divide the hull into watertight compartments?",
+      options: ["Bulkheads", "Draft marks", "Hawsepipes"],
+      correct: 0,
+      exp: "Bulkheads prevent flooding from spreading throughout the ship."
+    },
+    {
+      q: "4. Where is the ship's kitchen located?",
+      options: ["Messroom", "Galley", "Forepeak"],
+      correct: 1,
+      exp: "The galley is the ship's kitchen; the messroom is where the crew eats."
+    },
+    {
+      q: "5. What is the lowest longitudinal structural beam running along the centerline of the bottom?",
+      options: ["Freeboard", "Superstructure", "Keel"],
+      correct: 2,
+      exp: "The keel acts as the structural backbone of the vessel."
+    },
+    {
+      q: "6. Which deck machinery is specifically used to heave up and let go the anchor?",
+      options: ["Windlass", "Lifeboat davit", "Radar scanner"],
+      correct: 0,
+      exp: "The windlass is located on the forecastle to handle the anchor chain."
+    }
+  ];
+
+  function renderQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+    quizData.forEach((item, qIdx) => {
+      const div = document.createElement('div');
+      div.className = 'quiz-item';
+      div.innerHTML = `<div class="quiz-q">${item.q}</div>`;
+      const optGroup = document.createElement('div');
+      optGroup.className = 'quiz-options';
+
+      item.options.forEach((optText, oIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = optText;
+        btn.onclick = () => {
+          if (examFinished) return;
+          if (!timerRunning && timeRemaining === initialSeconds) toggleTimer();
+          if (optGroup.dataset.answered) return;
+          optGroup.dataset.answered = "true";
+          const allBtns = optGroup.querySelectorAll('button');
+          allBtns.forEach(b => b.disabled = true);
+          const fb = div.querySelector('.feedback');
+          if (oIdx === item.correct) {
+            btn.classList.add('correct');
+            addScore(1);
+            fb.style.color = '#15803d';
+            fb.textContent = "✓ Correct! " + item.exp;
+          } else {
+            btn.classList.add('wrong');
+            allBtns[item.correct].classList.add('correct');
+            fb.style.color = '#b91c1c';
+            fb.textContent = "✗ Incorrect. " + item.exp;
+          }
+        };
+        optGroup.appendChild(btn);
+      });
+
+      const fbDiv = document.createElement('div');
+      fbDiv.className = 'feedback';
+      div.appendChild(optGroup);
+      div.appendChild(fbDiv);
+      container.appendChild(div);
+    });
+  }
+
+  // --- MODULE 3 LOGIC ---
+  let matchesChecked = false;
+  function checkMatches() {
+    if (examFinished) return;
+    if (!timerRunning && timeRemaining === initialSeconds) toggleTimer();
+    if (matchesChecked) return;
+    const ans = { 1: "bulk", 2: "roro", 3: "gas", 4: "tug" };
+    let pts = 0;
+    for (let i = 1; i <= 4; i++) {
+      const sel = document.getElementById(`match-${i}`);
+      if (sel.value === ans[i]) {
+        pts++;
+        sel.style.borderColor = "#15803d";
+        sel.style.backgroundColor = "#dcfce7";
+      } else {
+        sel.style.borderColor = "#b91c1c";
+        sel.style.backgroundColor = "#fee2e2";
+      }
+      sel.disabled = true;
+    }
+    matchesChecked = true;
+    document.getElementById('verify-match-btn').disabled = true;
+    addScore(pts);
+    const fb = document.getElementById('match-feedback');
+    fb.style.color = pts === 4 ? "#15803d" : "#b91c1c";
+    fb.textContent = `You matched ${pts} out of 4 vessel types correctly. (+${pts} pts)`;
+  }
+
+  // --- MODULE 4 LOGIC ---
+  let logChecked = false;
+  function checkLogbook() {
+    if (examFinished) return;
+    if (!timerRunning && timeRemaining === initialSeconds) toggleTimer();
+    if (logChecked) return;
+    const ans = { 1: "forecastle", 2: "rudder", 3: "starboard", 4: "bulkheads" };
+    let pts = 0;
+    for (let i = 1; i <= 4; i++) {
+      const sel = document.getElementById(`log-${i}`);
+      if (sel.value === ans[i]) {
+        pts++;
+        sel.style.borderColor = "#15803d";
+        sel.style.backgroundColor = "#dcfce7";
+      } else {
+        sel.style.borderColor = "#b91c1c";
+        sel.style.backgroundColor = "#fee2e2";
+      }
+      sel.disabled = true;
+    }
+    logChecked = true;
+    document.getElementById('submit-log-btn').disabled = true;
+    addScore(pts);
+    const fb = document.getElementById('log-feedback');
+    fb.style.color = pts === 4 ? "#15803d" : "#b91c1c";
+    fb.textContent = `Logbook verified: ${pts} out of 4 entries correct. (+${pts} pts)`;
+  }
+
+  // --- FINISH & REPORT ---
+  function finishExam() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+    }
+    examFinished = true;
+    document.getElementById('start-timer-btn').disabled = true;
+
+    const name = document.getElementById('cadet-name').value.trim() || "Anonymous Cadet";
+    const group = document.getElementById('cadet-group').value.trim() || "Not specified";
+    const pct = Math.round((score / 24) * 100);
+    const usedSec = initialSeconds - timeRemaining;
+
+    let grade = "2 (Fail)";
+    let shortGrade = "2";
+    let statusText = "Unsatisfactory — Review ship terminology.";
+    let gradeColor = "#b91c1c";
+
+    if (pct >= 88) {
+      grade = "5 (Excellent)";
+      shortGrade = "5";
+      statusText = "Passed with Distinction!";
+      gradeColor = "#15803d";
+    } else if (pct >= 72) {
+      grade = "4 (Good)";
+      shortGrade = "4";
+      statusText = "Passed — Solid operational vocabulary.";
+      gradeColor = "#1e5688";
+    } else if (pct >= 55) {
+      grade = "3 (Satisfactory)";
+      shortGrade = "3";
+      statusText = "Passed — Basic knowledge confirmed.";
+      gradeColor = "#d97706";
+    }
+
+    document.getElementById('rep-name').textContent = name;
+    document.getElementById('rep-group').textContent = group;
+    document.getElementById('rep-score').textContent = `${score} / 24`;
+    document.getElementById('rep-percent').textContent = `${pct}%`;
+    document.getElementById('rep-time').textContent = formatTime(usedSec);
+    document.getElementById('rep-status').textContent = `${grade} — ${statusText}`;
+
+    const circle = document.getElementById('modal-grade');
+    circle.textContent = shortGrade;
+    circle.style.backgroundColor = gradeColor;
+
+    document.getElementById('result-modal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('result-modal').style.display = 'none';
+  }
+
+  // --- FULL RESET ---
+  function resetTrainer() {
+    if (score > 0 && !examFinished) {
+      if (!confirm("Are you sure you want to reset all current progress and restart the timer?")) {
+        return;
+      }
+    }
+    closeModal();
+
+    // Reset Timer
+    clearInterval(timerInterval);
+    timerRunning = false;
+    examFinished = false;
+    const presetSel = document.getElementById('time-preset');
+    presetSel.disabled = false;
+    initialSeconds = parseInt(presetSel.value, 10);
+    timeRemaining = initialSeconds;
+    document.getElementById('timer-display').textContent = formatTime(timeRemaining);
+    document.getElementById('timer-box').classList.remove('timer-warning');
+    const startBtn = document.getElementById('start-timer-btn');
+    startBtn.disabled = false;
+    startBtn.textContent = "▶ Start Timer";
+
+    // Reset Score & Inputs
+    score = 0;
+    document.getElementById('total-score').textContent = "0";
+    document.getElementById('cadet-name').value = "";
+    document.getElementById('cadet-group').value = "";
+
+    // Reset Module 1
+    solvedPins = {};
+    for (let i = 1; i <= 10; i++) {
+      const h = document.getElementById(`pin-${i}`);
+      h.classList.remove('solved', 'selected');
+    }
+    selectPin(1);
+
+    // Reset Module 2
+    renderQuiz();
+
+    // Reset Module 3
+    matchesChecked = false;
+    document.getElementById('verify-match-btn').disabled = false;
+    document.getElementById('match-feedback').textContent = "";
+    for (let i = 1; i <= 4; i++) {
+      const sel = document.getElementById(`match-${i}`);
+      sel.disabled = false;
+      sel.value = "";
+      sel.style.borderColor = "var(--border)";
+      sel.style.backgroundColor = "white";
+    }
+
+    // Reset Module 4
+    logChecked = false;
+    document.getElementById('submit-log-btn').disabled = false;
+    document.getElementById('log-feedback').textContent = "";
+    for (let i = 1; i <= 4; i++) {
+      const sel = document.getElementById(`log-${i}`);
+      sel.disabled = false;
+      sel.value = "";
+      sel.style.borderColor = "var(--blue)";
+      sel.style.backgroundColor = "white";
+    }
+
+    // Return to Tab 1
+    openTab('mod1', document.querySelector('.tab-btn'));
+  }
+
+  // Initialize
+  renderChecklist();
+  renderQuiz();
+</script>
+</body>
+</html>
