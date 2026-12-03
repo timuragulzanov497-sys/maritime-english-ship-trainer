@@ -1,11 +1,52 @@
-/* Maritime English — teacher site (pilot: 1 topic).
+/* Maritime English — teacher site (4 lessons: 1.6, 1.7, 1.8, 2.1).
    Backend: Cloudflare Worker + KV when ME_API_BASE is set (see worker/README.md).
    Without it the site runs in clearly labelled DEMO mode: sessions and results
-   live only in this browser (localStorage) and are NOT shared with other devices. */
+   live only in this browser (localStorage) and are NOT shared with other devices.
+   Lesson data: pilot data.js (1.6, loaded by index.html) + lessons/<code>/data.js,
+   loaded on demand when a lesson route opens. */
 (function () {
   "use strict";
-  var D = window.ME_DATA;
+
+  /* ---------- lesson registry ---------- */
+  var LESSONS = [
+    { id: "water-transport", code: "1.6", titleEn: "Water Transport and Ships", titleRu: "Водный транспорт и суда",
+      base: "", dataPath: "data.js",
+      pdf: "Water_Transport_and_Ships_Tema_1-6.pdf", pptx: "Water_Transport_and_Ships_Tema_1-6.pptx" },
+    { id: "crew-visit", code: "1.7", titleEn: "Ship's Crew. Visiting a Ship", titleRu: "Экипаж судна. Посещение судна",
+      base: "lessons/1-7/", dataPath: "lessons/1-7/data.js",
+      pdf: "Ships_Crew_and_Visiting_a_Ship_Tema_1-7.pdf", pptx: "Ships_Crew_and_Visiting_a_Ship_Tema_1-7.pptx" },
+    { id: "job-market", code: "1.8", titleEn: "Labour Market. Employment", titleRu: "Рынок труда, трудоустройство",
+      base: "lessons/1-8/", dataPath: "lessons/1-8/data.js",
+      pdf: "Labour_Market_and_Employment_Tema_1-8.pdf", pptx: "Labour_Market_and_Employment_Tema_1-8.pptx" },
+    { id: "sea-practice", code: "2.1", titleEn: "Sea Practice", titleRu: "Плавательная практика",
+      base: "lessons/2-1/", dataPath: "lessons/2-1/data.js",
+      pdf: "Sea_Practice_Tema_2-1.pdf", pptx: "Sea_Practice_Tema_2-1.pptx" }
+  ];
+  function lessonById(id) {
+    for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === id) return LESSONS[i];
+    return LESSONS[0];
+  }
+
+  var PILOT_DATA = window.ME_DATA; /* 1.6, loaded by index.html; holds topicsSoon */
+  var lessonCache = { "water-transport": PILOT_DATA };
+  var D = PILOT_DATA;   /* active lesson data */
+  var CUR = LESSONS[0]; /* active lesson registry entry */
   var app = document.getElementById("app");
+
+  function setLesson(L, data) {
+    CUR = L; D = data; D._base = L.base;
+  }
+  function loadLesson(id, cb) {
+    var L = lessonById(id);
+    if (lessonCache[id]) { setLesson(L, lessonCache[id]); cb(); return; }
+    var s = document.createElement("script");
+    s.src = L.dataPath;
+    s.onload = function () { lessonCache[id] = window.ME_DATA; setLesson(L, window.ME_DATA); cb(); };
+    s.onerror = function () { alert("Не удалось загрузить урок " + L.code + "."); };
+    document.head.appendChild(s);
+  }
+  /* Path inside the active lesson folder ("" for the pilot at the root). */
+  function res(p) { return (D._base || "") + p; }
 
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -15,7 +56,7 @@
   function photoURL(file) {
     var remote = (D.photoRemote || {})[file];
     if (remote && /\.vercel\.app$/.test(location.hostname)) return remote;
-    return "assets/" + file;
+    return res("assets/" + file);
   }
   /* Speech fallback: if an mp3 file is missing (e.g. the Vercel deploy without
      local audio), read the words with the browser's own English voice instead
@@ -140,32 +181,41 @@
   }
 
   /* ---------- slides (same 8 as the PDF) ---------- */
+  function slideTitleHtml(title) {
+    /* Last word of the English title gets the red underline. */
+    var words = String(title).split(" ");
+    var last = words.pop();
+    var head = words.join(" ");
+    return (head ? esc(head) + " " : "") + '<span class="u-red">' + esc(last) + "</span>";
+  }
+  function photoFigure(ph) {
+    return '<figure><img src="' + photoURL(ph[0]) + '" alt="' + esc(ph[1]) + '"><figcaption>' + esc(ph[1]) + '</figcaption></figure>';
+  }
   function slideHTML(n) {
     var t = D.topic;
-    if (n === 1) return '<div class="slide-head"><div class="kicker">СГ.02 • Иностранный язык в профессиональной деятельности</div><h3>Water Transport and <span class="u-red">Ships</span></h3></div>' +
-      '<div class="slide-body"><p class="en"><b>Водный транспорт и суда.</b> Тема 1.6 • Специальность 26.02.03 Судовождение</p>' +
-      '<img class="hero" src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port">' +
-      '<h3 style="margin-top:16px">Цели урока</h3><p class="en">1. Узнать типы судов, части судна и экипаж.<br>2. Освоить 16 новых слов по теме.<br>3. Рассказать о трёх департаментах экипажа.</p>' +
+    var ph = D.photos;
+    if (n === 1) return '<div class="slide-head"><div class="kicker">СГ.02 • Иностранный язык в профессиональной деятельности</div><h3>' + slideTitleHtml(t.titleEn) + '</h3></div>' +
+      '<div class="slide-body"><p class="en"><b>' + esc(t.titleRu) + '.</b> Тема ' + esc(t.code) + ' • Специальность 26.02.03 Судовождение</p>' +
+      '<img class="hero" src="' + photoURL(ph.hero[0]) + '" alt="' + esc(ph.hero[1]) + '">' +
+      '<h3 style="margin-top:16px">Цели урока</h3><p class="en">' + D.goals.map(function (g, i) { return (i + 1) + '. ' + esc(g); }).join("<br>") + '</p>' +
       '<p class="muted">Урок для курсантов • Уровень A2</p></div>';
-    if (n === 2) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>Типы судов — Types of Ships</h3></div>' +
+    if (n === 2) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>' + esc(D.slideTitles.s2) + '</h3></div>' +
       '<div class="slide-body">' + vocabRows(0, 6) +
-      '<div class="photo-row"><figure><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship"><figcaption>Container ship — контейнеровоз</figcaption></figure>' +
-      '<figure><img src="' + photoURL('tugboat.jpg') + '" alt="Tugboat"><figcaption>Tugboat</figcaption></figure></div></div>';
-    if (n === 3) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>Части судна и экипаж — Parts and Crew</h3></div>' +
+      '<div class="photo-row">' + ph.s2.map(photoFigure).join("") + '</div></div>';
+    if (n === 3) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>' + esc(D.slideTitles.s3) + '</h3></div>' +
       '<div class="slide-body">' + vocabRows(6, 16) +
       '<h3 style="margin-top:14px">Схема судна — Ship diagram</h3>' + shipSVG(false) +
-      '<div class="photo-row"><figure><img src="' + photoURL('propeller.jpg') + '" alt="Propeller"><figcaption>Propeller</figcaption></figure>' +
-      '<figure><img src="' + photoURL('bridge.jpg') + '" alt="Bridge"><figcaption>Bridge</figcaption></figure></div></div>';
-    if (n === 4) return textSlide(4, "Текст, часть 1 — Types of Ships", [0, 1], [["cargo-deck.jpg", "Cargo on deck"], ["cruise-liner.jpg", "Cruise liner"]]);
-    if (n === 5) return textSlide(5, "Текст, часть 2 — Parts of the Ship", [2, 3], [["bridge.jpg", "Bridge — ходовой мостик"], ["engine-room.jpg", "Engine room"]]);
-    if (n === 6) return textSlide(6, "Текст, часть 3 — Crew and Departments", [4, 5, 6, 7, 8], [["bulk-carrier.jpg", "Crew at work — bulk carrier"], ["tanker.jpg", "Tanker"]]);
+      '<div class="photo-row">' + ph.s3.map(photoFigure).join("") + '</div></div>';
+    if (n === 4) return textSlide(4, "Текст, часть 1 — " + D.slideTitles.s4, [0, 1], ph.s4);
+    if (n === 5) return textSlide(5, "Текст, часть 2 — " + D.slideTitles.s5, [2, 3], ph.s5);
+    if (n === 6) return textSlide(6, "Текст, часть 3 — " + D.slideTitles.s6, [4, 5, 6, 7, 8], ph.s6);
     if (n === 7) return '<div class="slide-head"><div class="kicker">Tasks • Задания на уроке</div><h3>True or False? — Верно или неверно?</h3></div>' +
       '<div class="slide-body">' + D.tasks.trueFalse.map(function (q, i) {
         return '<p class="en">' + (i + 1) + '. ' + esc(q.s) + ' <span class="muted">( ___ )</span></p>';
       }).join("") +
-      '<p class="muted">Ответы: 1 — F, 2 — T, 3 — F, 4 — T, 5 — F, 6 — T</p><h3>Обсуждение — Discussion</h3>' +
+      '<p class="muted">Ответы: ' + D.tasks.trueFalse.map(function (q, i) { return (i + 1) + " — " + (q.a ? "T" : "F"); }).join(", ") + '</p><h3>Обсуждение — Discussion</h3>' +
       D.discussion.map(function (q, i) { return '<p class="en">' + (i + 1) + '. ' + esc(q) + '</p>'; }).join("") +
-      '<p class="muted">Интерактивные задания — на сайте, по QR-коду.</p></div>';
+      '</div>';
     return '<div class="slide-head"><div class="kicker">Итог урока • Learning outcomes</div><h3>Что должен освоить курсант</h3></div>' +
       '<div class="slide-body">' + D.outcomes.map(function (o, i) {
         return '<div class="outcome-row"><span class="vnum">0' + (i + 1) + '</span><div><b>' + esc(o.title) + '</b><br>' + esc(o.desc) + '</div></div>';
@@ -176,7 +226,7 @@
     return D.vocab.slice(a, b).map(function (v, i) {
       var num = ("0" + (a + i + 1)).slice(-2);
       return '<div class="vrow"><span class="vnum">' + num + '</span><b class="ven">' + esc(v.en) + '</b><span class="vru">' + esc(v.ru) + '</span>' +
-        '<button class="play-btn" data-audio="' + esc(v.audio) + '" data-word="' + esc(v.en) + '" aria-label="Listen: ' + esc(v.en) + '">▶</button></div>';
+        '<button class="play-btn" data-audio="' + esc(res(v.audio)) + '" data-word="' + esc(v.en) + '" aria-label="Listen: ' + esc(v.en) + '">▶</button></div>';
     }).join("");
   }
   function textSlide(n, title, paras, photos) {
@@ -186,9 +236,7 @@
       var firstEnd = p.indexOf(". ") + 1;
       html += '<p class="en"><b>' + esc(p.slice(0, firstEnd)) + '</b>' + esc(p.slice(firstEnd)) + '</p>';
     });
-    html += '<div class="photo-row">' + photos.map(function (ph) {
-      return '<figure><img src="' + photoURL(ph[0]) + '" alt="' + esc(ph[1]) + '"><figcaption>' + esc(ph[1]) + '</figcaption></figure>';
-    }).join("") + '</div></div>';
+    html += '<div class="photo-row">' + photos.map(photoFigure).join("") + '</div></div>';
     return html;
   }
   function shipSVG(interactive) {
@@ -218,7 +266,7 @@
      On http(s), hide them (with a note) when the PDF answers 404. */
   function checkDownloads() {
     if (location.protocol.indexOf("http") !== 0) return;
-    fetch("files/Water_Transport_and_Ships_Tema_1-6.pdf", { method: "HEAD" }).then(function (r) {
+    fetch(res("files/" + CUR.pdf), { method: "HEAD" }).then(function (r) {
       if (r.ok) return;
       document.querySelectorAll(".dl-btn").forEach(function (el) { el.style.display = "none"; });
       document.querySelectorAll(".dl-note").forEach(function (el) { el.style.display = ""; });
@@ -230,41 +278,46 @@
 
   /* ---------- home ---------- */
   function renderHome() {
-    var t = D.topic;
-    var soonRows = D.topicsSoon.map(function (g) {
-        return g.items.map(function (it) {
-          return '<tr><td data-label="\u0442\u0435\u043c\u0430">' + esc(it) + '</td><td data-label="\u0443\u0440\u043e\u0432\u0435\u043d\u044c">\u2014</td><td data-label="\u0441\u0442\u0430\u0442\u0443\u0441"><span class="muted">\u0441\u043a\u043e\u0440\u043e</span></td></tr>';
-        }).join("");
+    D = PILOT_DATA; CUR = LESSONS[0];
+    var first = LESSONS[0];
+    var activeCodes = LESSONS.map(function (L) { return L.code + " "; });
+    var soonRows = "";
+    (PILOT_DATA.topicsSoon || []).forEach(function (g) {
+      g.items.forEach(function (it) {
+        for (var i = 0; i < activeCodes.length; i++) if (it.indexOf(activeCodes[i]) === 0) return;
+        soonRows += '<tr><td data-label="тема">' + esc(it) + '</td><td data-label="уровень">—</td><td data-label="статус"><span class="muted">скоро</span></td></tr>';
+      });
+    });
+    var activeRows = LESSONS.map(function (L) {
+      return '<tr class="active-row"><td data-label="тема"><b>Тема ' + esc(L.code) + ' — ' + esc(L.titleEn) + '</b><br><span class="muted">' + esc(L.titleRu) + ' · СГ.02 Иностранный язык в профессиональной деятельности</span></td>' +
+        '<td data-label="уровень">A2</td>' +
+        '<td data-label="статус"><a href="#/lesson/' + esc(L.id) + '">открыть урок →</a></td></tr>';
     }).join("");
     app.innerHTML =
-      '<section class="hero"><div class="hero-panel"><span class="kicker">\u043f\u0438\u043b\u043e\u0442 \u00b7 \u0442\u0435\u043c\u0430 1.6</span>' +
-      '<h2>' + esc(t.titleEn) + '</h2>' +
-      '<p>\u041f\u0440\u0435\u043f\u043e\u0434\u0430\u0432\u0430\u0442\u0435\u043b\u044c \u0432\u044b\u0431\u0438\u0440\u0430\u0435\u0442 \u0442\u0435\u043c\u0443 \u0438 \u0432\u0435\u0434\u0451\u0442 \u0443\u0440\u043e\u043a: \u0441\u043b\u0430\u0439\u0434\u044b, \u0432\u043e\u043a\u0430\u0431\u0443\u043b\u044f\u0440 \u0441 \u043e\u0437\u0432\u0443\u0447\u043a\u043e\u0439, \u0442\u0435\u043a\u0441\u0442 \u0441 \u043e\u0437\u0432\u0443\u0447\u043a\u043e\u0439. ' +
-      '\u0417\u0430\u0434\u0430\u043d\u0438\u044f \u0434\u043b\u044f \u0443\u0447\u0435\u043d\u0438\u043a\u043e\u0432 \u043e\u0442\u043a\u0440\u044b\u0432\u0430\u044e\u0442\u0441\u044f \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e \u2014 \u043f\u043e \u043d\u043e\u0432\u043e\u043c\u0443 QR-\u043a\u043e\u0434\u0443 \u043d\u0430 \u043a\u0430\u0436\u0434\u044b\u0439 \u0443\u0440\u043e\u043a, \u043e\u0446\u0435\u043d\u043a\u0438 \u0432\u0438\u0434\u043d\u044b \u0432 \u0442\u0430\u0431\u043b\u0438\u0446\u0435 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432.</p>' +
-      '<p class="hero-links"><a class="hero-link" href="#/lesson/water-transport">\u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0443\u0440\u043e\u043a \u2192</a>' +
-      '<a class="hero-link dim dl-btn" href="files/Water_Transport_and_Ships_Tema_1-6.pdf">\u0441\u043a\u0430\u0447\u0430\u0442\u044c pdf \u00b7 8 \u0441\u043b\u0430\u0439\u0434\u043e\u0432</a><span class="muted dl-note" style="display:none">PDF \u2014 \u0432 \u043f\u0430\u043f\u043a\u0435 pres/ \u043f\u0440\u043e\u0435\u043a\u0442\u0430.</span></p>' +
-      '<p class="hero-meta">\u0421\u0413.02 \u00b7 26.02.03 \u0421\u0443\u0434\u043e\u0432\u043e\u0436\u0434\u0435\u043d\u0438\u0435 \u00b7 \u0443\u0440\u043e\u0432\u0435\u043d\u044c A2</p></div>' +
-      '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship \u2014 \u043a\u043e\u043d\u0442\u0435\u0439\u043d\u0435\u0440\u043e\u0432\u043e\u0437</figcaption></figure></section>' +
+      '<section class="hero"><div class="hero-panel"><span class="kicker">готовые уроки · сг.02</span>' +
+      '<h2>maritime english</h2>' +
+      '<p>Готовые уроки по темам программы: слайды, вокабуляр с озвучкой, текст с озвучкой.</p>' +
+      '<p class="hero-links"><a class="hero-link" href="#/lesson/' + esc(first.id) + '">открыть урок ' + esc(first.code) + ' →</a>' +
+      '<a class="hero-link dim dl-btn" href="files/' + esc(first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
+      '<p class="hero-meta">СГ.02 · 26.02.03 Судовождение · уровень A2</p></div>' +
+      '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
       modeBanner() +
-      '<section class="log-section"><div class="section-head"><span class="kicker">\u0436\u0443\u0440\u043d\u0430\u043b \u0442\u0435\u043c</span><h2>\u0432\u0441\u0435 \u0442\u0435\u043c\u044b \u043f\u0440\u043e\u0433\u0440\u0430\u043c\u043c\u044b</h2>' +
-      '<p class="muted">\u0422\u0435\u043c\u044b \u043f\u043e\u044f\u0432\u044f\u0442\u0441\u044f \u043f\u043e\u0441\u043b\u0435 \u043f\u0438\u043b\u043e\u0442\u0430.</p></div>' +
-      '<table class="log-table"><thead><tr><th>\u0442\u0435\u043c\u0430</th><th>\u0443\u0440\u043e\u0432\u0435\u043d\u044c</th><th>\u0441\u0442\u0430\u0442\u0443\u0441</th></tr></thead><tbody>' +
-      '<tr class="active-row"><td data-label="\u0442\u0435\u043c\u0430"><b>\u0422\u0435\u043c\u0430 ' + esc(t.code) + ' \u2014 ' + esc(t.titleEn) + '</b><br><span class="muted">' + esc(t.titleRu) + ' \u00b7 ' + esc(t.course) + '</span></td>' +
-      '<td data-label="\u0443\u0440\u043e\u0432\u0435\u043d\u044c">' + esc(t.level) + '</td>' +
-      '<td data-label="\u0441\u0442\u0430\u0442\u0443\u0441"><a href="#/lesson/water-transport">\u043e\u0442\u043a\u0440\u044b\u0442\u044c \u0443\u0440\u043e\u043a \u2192</a></td></tr>' +
-      soonRows +
+      '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем</span><h2>все темы программы</h2>' +
+      '</div>' +
+      '<table class="log-table"><thead><tr><th>тема</th><th>уровень</th><th>статус</th></tr></thead><tbody>' +
+      activeRows + soonRows +
       '</tbody></table></section>' +
-      '<section class="log-note"><details><summary>\u041f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435 \u0431\u044d\u043a\u0435\u043d\u0434\u0430 (Worker + KV)</summary>' +
-      '<p class="muted">\u0411\u0435\u0437 \u0431\u044d\u043a\u0435\u043d\u0434\u0430 \u0441\u0430\u0439\u0442 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0432 \u0434\u0435\u043c\u043e-\u0440\u0435\u0436\u0438\u043c\u0435 (\u0441\u043c. \u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u0435 \u0432\u044b\u0448\u0435). \u041a\u043e\u0433\u0434\u0430 Worker \u0440\u0430\u0437\u0432\u0451\u0440\u043d\u0443\u0442, \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u0435\u0433\u043e \u0430\u0434\u0440\u0435\u0441 \u0437\u0434\u0435\u0441\u044c \u2014 \u043e\u043d \u0441\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u0441\u044f \u0432 \u044d\u0442\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0435.</p>' +
-      '<label>\u0410\u0434\u0440\u0435\u0441 Worker (\u043d\u0430\u043f\u0440\u0438\u043c\u0435\u0440, https://me-lessons.\u0438\u043c\u044f.workers.dev)</label>' +
+      '<section class="log-note"><details><summary>Подключение бэкенда (Worker + KV)</summary>' +
+      '<p class="muted">Без бэкенда сайт работает в демо-режиме (см. примечание выше). Когда Worker развёрнут, введите его адрес здесь — он сохранится в этом браузере.</p>' +
+      '<label>Адрес Worker (например, https://me-lessons.имя.workers.dev)</label>' +
       '<input type="text" id="apiBase" value="' + esc(apiBase()) + '" placeholder="https://...">' +
-      '<p><button class="btn small" id="saveApi">\u0421\u043e\u0445\u0440\u0430\u043d\u0438\u0442\u044c</button> <span id="apiSaved" class="muted"></span></p>' +
-      '<p class="muted">\u0418\u043d\u0441\u0442\u0440\u0443\u043a\u0446\u0438\u044f \u043f\u043e \u0440\u0430\u0437\u0432\u0451\u0440\u0442\u044b\u0432\u0430\u043d\u0438\u044e: <code>site/worker/README.md</code></p></details></section>';
+      '<p><button class="btn small" id="saveApi">Сохранить</button> <span id="apiSaved" class="muted"></span></p>' +
+      '<p class="muted">Инструкция по развёртыванию: <code>site/worker/README.md</code></p></details></section>';
     checkDownloads();
     var btn = document.getElementById("saveApi");
     if (btn) btn.onclick = function () {
       localStorage.setItem("me_api_base", document.getElementById("apiBase").value.trim());
-      document.getElementById("apiSaved").textContent = "\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u043e. \u0421\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u043f\u0435\u0440\u0435\u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u0441\u044f.";
+      document.getElementById("apiSaved").textContent = "Сохранено. Страница перезагрузится.";
       setTimeout(function () { location.reload(); }, 600);
     };
   }
@@ -273,43 +326,44 @@
   var curSlide = 1, curSession = null;
   function renderLesson() {
     var t = D.topic;
+    var ph = D.photos;
     app.innerHTML = modeBanner() +
-      '<section class="spread"><div class="spread-text"><span class="kicker">\u0442\u0435\u043c\u0430 ' + esc(t.code) + ' \u00b7 ' + esc(t.spec) + '</span>' +
-      '<h2>' + esc(t.titleEn) + ' \u2014 ' + esc(t.titleRu) + '</h2>' +
-      '<p class="lede">\u0426\u0435\u043b\u0438 \u0443\u0440\u043e\u043a\u0430: ' + D.goals.map(esc).join(" ") + '</p>' +
-      '<p class="lesson-links"><a class="btn ghost" href="#/">\u2190 \u0432\u0441\u0435 \u0442\u0435\u043c\u044b</a> ' +
-      '<a class="btn ghost dl-btn" href="files/Water_Transport_and_Ships_Tema_1-6.pdf">\u0421\u043a\u0430\u0447\u0430\u0442\u044c PDF</a> ' +
-      '<a class="btn ghost dl-btn" href="files/Water_Transport_and_Ships_Tema_1-6.pptx">\u0421\u043a\u0430\u0447\u0430\u0442\u044c PPTX</a><span class="muted dl-note" style="display:none">PDF \u0438 PPTX \u2014 \u0432 \u043f\u0430\u043f\u043a\u0435 pres/ \u043f\u0440\u043e\u0435\u043a\u0442\u0430.</span></p></div>' +
-      '<figure class="spread-photo"><img src="' + photoURL('bulk-carrier.jpg') + '" alt="Bulk carrier"><figcaption>bulk carrier \u2014 \u0431\u0430\u043b\u043a\u0435\u0440</figcaption></figure></section>' +
-      '<section class="spread"><div class="spread-side"><span class="kicker">\u0441\u043b\u0430\u0439\u0434\u044b \u0443\u0440\u043e\u043a\u0430</span><h3>8 \u0441\u043b\u0430\u0439\u0434\u043e\u0432</h3>' +
-      '<p class="muted">\u0422\u0435 \u0436\u0435 8 \u0441\u043b\u0430\u0439\u0434\u043e\u0432, \u0447\u0442\u043e \u0432 PDF-\u043f\u0440\u0435\u0437\u0435\u043d\u0442\u0430\u0446\u0438\u0438. \u041b\u0438\u0441\u0442\u0430\u0439\u0442\u0435 \u043f\u043e \u0445\u043e\u0434\u0443 \u0443\u0440\u043e\u043a\u0430.</p></div>' +
+      '<section class="spread"><div class="spread-text"><span class="kicker">тема ' + esc(t.code) + ' · ' + esc(t.spec) + '</span>' +
+      '<h2>' + esc(t.titleEn) + ' — ' + esc(t.titleRu) + '</h2>' +
+      '<p class="lede">Цели урока: ' + D.goals.map(esc).join(" ") + '</p>' +
+      '<p class="lesson-links"><a class="btn ghost" href="#/">← все темы</a> ' +
+      '<a class="btn ghost dl-btn" href="' + esc(res("files/" + CUR.pdf)) + '">Скачать PDF</a> ' +
+      '<a class="btn ghost dl-btn" href="' + esc(res("files/" + CUR.pptx)) + '">Скачать PPTX</a><span class="muted dl-note" style="display:none">PDF и PPTX — в папке pres/ проекта.</span></p></div>' +
+      '<figure class="spread-photo"><img src="' + photoURL(ph.spread[0]) + '" alt="' + esc(ph.spread[1]) + '"><figcaption>' + esc(ph.spread[1]) + '</figcaption></figure></section>' +
+      '<section class="spread"><div class="spread-side"><span class="kicker">слайды урока</span><h3>8 слайдов</h3>' +
+      '</div>' +
       '<div class="spread-main"><div class="slide-wrap"><div class="slide" id="slideBox"></div>' +
-      '<div class="slide-nav"><button class="btn small" id="prevSlide">\u2190 \u041d\u0430\u0437\u0430\u0434</button>' +
+      '<div class="slide-nav"><button class="btn small" id="prevSlide">← Назад</button>' +
       '<span class="count" id="slideCount"></span>' +
-      '<button class="btn small" id="nextSlide">\u0412\u043f\u0435\u0440\u0451\u0434 \u2192</button></div></div></div></section>' +
-      '<section class="spread wide-side"><figure class="spread-photo"><img src="' + photoURL('icebreaker.jpg') + '" alt="Icebreaker"><figcaption>icebreaker \u2014 \u043b\u0435\u0434\u043e\u043a\u043e\u043b</figcaption></figure>' +
-      '<div><div class="section-head"><span class="kicker">\u0432\u043e\u043a\u0430\u0431\u0443\u043b\u044f\u0440</span><h2>16 \u0441\u043b\u043e\u0432</h2>' +
-      '<p class="muted">\u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u25b6, \u0447\u0442\u043e\u0431\u044b \u043f\u043e\u0441\u043b\u0443\u0448\u0430\u0442\u044c \u0441\u043b\u043e\u0432\u043e (\u0433\u043e\u043b\u043e\u0441 Helio, \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c 90).</p></div>' +
+      '<button class="btn small" id="nextSlide">Вперёд →</button></div></div></div></section>' +
+      '<section class="spread wide-side"><figure class="spread-photo"><img src="' + photoURL(ph.vocabSide[0]) + '" alt="' + esc(ph.vocabSide[1]) + '"><figcaption>' + esc(ph.vocabSide[1]) + '</figcaption></figure>' +
+      '<div><div class="section-head"><span class="kicker">вокабуляр</span><h2>16 слов</h2>' +
+      '</div>' +
       '<div class="vocab-log"><div class="vrow vhead"><span>№</span><span>слово</span><span>перевод</span><span>слушать</span></div>' +
       vocabRows(0, 16) + '</div></div></section>' +
-      '<section><div class="section-head"><span class="kicker">\u0442\u0435\u043a\u0441\u0442 \u0443\u0440\u043e\u043a\u0430</span><h2>water transport and ships</h2></div>' +
-      '<p class="pull">\u201cShips carry about 80% of all international trade goods.\u201d</p>' +
+      '<section><div class="section-head"><span class="kicker">текст урока</span><h2>' + esc(t.titleEn.toLowerCase()) + '</h2></div>' +
+      '<p class="pull">' + esc(D.pull) + '</p>' +
       '<div class="text-cols"><div>' +
       D.text.slice(0, 4).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("") + '</div><div>' +
       D.text.slice(4).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("") + '</div></div>' +
-      '<div class="audio-box"><p><b>\u25b6 \u041e\u0437\u0432\u0443\u0447\u043a\u0430 \u0442\u0435\u043a\u0441\u0442\u0430</b> \u2014 \u0433\u043e\u043b\u043e\u0441 ' + esc(D.textAudio.voice) + ', \u0441\u043a\u043e\u0440\u043e\u0441\u0442\u044c ' + D.textAudio.speed + '. ' + esc(D.textAudio.note) + '</p>' +
-      '<audio id="fullAudio" controls preload="none" src="' + esc(D.textAudio.src) + '"></audio>' +
-      '<p id="audioFallback" style="display:none;margin-top:10px"><button class="btn small" id="speakFull">\u25b6 \u0421\u043b\u0443\u0448\u0430\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u043e\u043c \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430</button> <span class="muted">\u0424\u0430\u0439\u043b \u043e\u0437\u0432\u0443\u0447\u043a\u0438 Helio \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d \u0432 \u044d\u0442\u043e\u0439 \u043a\u043e\u043f\u0438\u0438 \u0441\u0430\u0439\u0442\u0430 \u2014 \u0442\u0435\u043a\u0441\u0442 \u0447\u0438\u0442\u0430\u0435\u0442 \u0433\u043e\u043b\u043e\u0441 \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u0430.</span></p>' +
-      '<p class="muted">\u041a\u043d\u043e\u043f\u043a\u0430 \u043e\u0437\u0432\u0443\u0447\u043a\u0438 \u2014 \u043f\u043e\u0434 \u0442\u0435\u043a\u0441\u0442\u043e\u043c, \u043a\u0430\u043a \u043f\u0440\u043e\u0441\u0438\u043b\u0438.</p></div></section>' +
-      '<section class="outcomes"><div class="section-head"><span class="kicker">\u0438\u0442\u043e\u0433 \u0443\u0440\u043e\u043a\u0430</span><h2>\u0447\u0442\u043e \u0434\u043e\u043b\u0436\u0435\u043d \u043e\u0441\u0432\u043e\u0438\u0442\u044c \u043a\u0443\u0440\u0441\u0430\u043d\u0442</h2></div>' +
+      '<div class="audio-box"><p><b>▶ Озвучка текста</b></p>' +
+      '<audio id="fullAudio" controls preload="none" src="' + esc(res(D.textAudio.src)) + '"></audio>' +
+      '<p id="audioFallback" style="display:none;margin-top:10px"><button class="btn small" id="speakFull">▶ Слушать голосом браузера</button> <span class="muted">Файл озвучки недоступен в этой копии сайта — текст читает голос браузера.</span></p>' +
+      '</div></section>' +
+      '<section class="outcomes"><div class="section-head"><span class="kicker">итог урока</span><h2>что должен освоить курсант</h2></div>' +
       D.outcomes.map(function (o, i) { return '<div class="outcome-row"><span class="vnum">0' + (i + 1) + '</span><div><b>' + esc(o.title) + '</b><br>' + esc(o.desc) + '</div></div>'; }).join("") +
-      '<p style="margin-top:16px"><b>\u0414\u043e\u043c\u0430\u0448\u043d\u0435\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u0435:</b> ' + esc(D.homework) + '</p></section>' +
-      '<section class="spread" id="sessionCard"><div class="spread-side"><span class="kicker">\u0437\u0430\u0434\u0430\u043d\u0438\u044f \u0434\u043b\u044f \u0443\u0447\u0435\u043d\u0438\u043a\u043e\u0432</span><h3>\u043d\u0430\u0447\u0430\u0442\u044c \u0437\u0430\u0434\u0430\u043d\u0438\u044f</h3>' +
+      '<p style="margin-top:16px"><b>Домашнее задание:</b> ' + esc(D.homework) + '</p></section>' +
+      '<section class="spread" id="sessionCard"><div class="spread-side"><span class="kicker">задания для учеников</span><h3>начать задания</h3>' +
       '</div>' +
-      '<div class="spread-main"><p><button class="btn" id="startSession">\u041d\u0430\u0447\u0430\u0442\u044c \u0437\u0430\u0434\u0430\u043d\u0438\u044f \u2014 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0441\u0435\u0441\u0441\u0438\u044e \u0438 QR-\u043a\u043e\u0434</button> ' +
+      '<div class="spread-main"><p><button class="btn" id="startSession">Начать задания — создать сессию и QR-код</button> ' +
       '<span id="resumeBox"></span></p>' +
       '<div id="sessionBox"></div></div></section>' +
-      '<div class="closing-bar"><span>maritime english \u00b7 \u0442\u0435\u043c\u0430 1.6 \u00b7 water transport and ships</span></div>';
+      '<div class="closing-bar"><span>maritime english · тема ' + esc(t.code) + ' · ' + esc(t.titleEn.toLowerCase()) + '</span></div>';
     bindSlideNav();
     document.querySelectorAll(".play-btn").forEach(function (b) {
       b.onclick = function () { playAudio(b.getAttribute("data-audio"), b, b.getAttribute("data-word")); };
@@ -330,10 +384,10 @@
     try { last = localStorage.getItem("me_last_session"); } catch (e) {}
     if (last) {
       var rb = document.getElementById("resumeBox");
-      rb.innerHTML = '<button class="btn ghost small" id="resumeSession">\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u0441\u0435\u0441\u0441\u0438\u044e ' + esc(last) + '</button>';
+      rb.innerHTML = '<button class="btn ghost small" id="resumeSession">Продолжить сессию ' + esc(last) + '</button>';
       document.getElementById("resumeSession").onclick = function () {
         Backend.getSession(last).then(function (sess) {
-          if (!sess) { alert("\u0421\u0435\u0441\u0441\u0438\u044f " + last + " \u0443\u0436\u0435 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430 \u0438\u043b\u0438 \u0438\u0441\u0442\u0435\u043a\u043b\u0430."); try { localStorage.removeItem("me_last_session"); } catch (e) {} return; }
+          if (!sess) { alert("Сессия " + last + " уже завершена или истекла."); try { localStorage.removeItem("me_last_session"); } catch (e) {} return; }
           curSession = last;
           document.getElementById("startSession").disabled = true;
           renderSessionBox();
@@ -406,7 +460,7 @@
     var box = document.getElementById("gradesBox");
     box.innerHTML = '<p class="muted">Загрузка…</p>';
     Backend.listResults(curSession).then(function (rows) {
-      if (!rows.length) { box.innerHTML = '<p class="muted">Оценок пока нет. Нажмите «Обновить оценки» после того, как ученики пройдут задания.</p>'; return; }
+      if (!rows.length) { box.innerHTML = '<p class="muted">Оценок пока нет.</p>'; return; }
       rows.sort(function (a, b) { return (a.submittedAt || "").localeCompare(b.submittedAt || ""); });
       box.innerHTML = '<table class="grades"><tr><th>Фамилия</th><th>Группа</th><th>Баллы</th><th>%</th><th>Оценка</th><th>Время</th><th>Сдано</th></tr>' +
         rows.map(function (r) {
@@ -421,31 +475,43 @@
   /* ---------- student ---------- */
   var st = null;
   function renderStudent(code) {
-    app.innerHTML = '<div class="card"><span class="kicker">Задания • Тема 1.6</span><h2>Water Transport and Ships</h2>' +
-      '<p class="muted">Водный транспорт и суда • 5 заданий • 30 баллов • Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p></div>' +
-      '<div id="studentBox"></div>';
-    var box = document.getElementById("studentBox");
     Backend.getSession(code).then(function (sess) {
       if (!sess) {
-        box.innerHTML = '<div class="card"><h2>Сессия не найдена</h2><p>Код <b>' + esc(code) + '</b> не активен: урок завершён или код введён неверно. Попросите преподавателя показать новый QR-код.</p></div>';
+        app.innerHTML = '<div class="card"><h2>Сессия не найдена</h2><p>Код <b>' + esc(code) + '</b> не активен: урок завершён или код введён неверно. Попросите преподавателя показать новый QR-код.</p></div>';
         return;
       }
-      st = { code: code, surname: "", group: "", startedAt: null, answers: { tf: {}, match: {}, diagram: {}, gaps: {}, quiz: {} }, diagramStep: 0, diagramScore: 0 };
-      box.innerHTML = '<div class="card"><h2>Кто проходит задания?</h2>' +
-        (isLive() ? "" : '<p class="demo-note"><b>ДЕМО-РЕЖИМ.</b> Результаты сохраняются только в этом браузере (демо). На уроке с бэкендом они уйдут преподавателю.</p>') +
-        '<label>Фамилия</label><input type="text" id="stSurname" placeholder="Например, Иванов">' +
-        '<label>Группа</label><input type="text" id="stGroup" placeholder="Например, 15 ММ">' +
-        '<p><button class="btn gold" id="stStart">Начать задания</button></p></div>';
-      document.getElementById("stStart").onclick = function () {
-        var s = document.getElementById("stSurname").value.trim();
-        var g = document.getElementById("stGroup").value.trim();
-        if (!s || !g) { alert("Введите фамилию и группу."); return; }
-        st.surname = s; st.group = g; st.startedAt = Date.now();
-        renderTasks();
-      };
+      loadLesson(sess.topic, function () {
+        var t = D.topic;
+        app.innerHTML = '<div class="card"><span class="kicker">Задания • Тема ' + esc(t.code) + '</span><h2>' + esc(t.titleEn) + '</h2>' +
+          '<p class="muted">' + esc(t.titleRu) + ' • 5 заданий • 30 баллов • Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p></div>' +
+          '<div id="studentBox"></div>';
+        var box = document.getElementById("studentBox");
+        st = { code: code, surname: "", group: "", startedAt: null, answers: { tf: {}, match: {}, diagram: {}, gaps: {}, quiz: {} }, diagramStep: 0, diagramScore: 0 };
+        box.innerHTML = '<div class="card"><h2>Кто проходит задания?</h2>' +
+          (isLive() ? "" : '<p class="demo-note"><b>ДЕМО-РЕЖИМ.</b> Результаты сохраняются только в этом браузере (демо). На уроке с бэкендом они уйдут преподавателю.</p>') +
+          '<label>Фамилия</label><input type="text" id="stSurname" placeholder="Например, Иванов">' +
+          '<label>Группа</label><input type="text" id="stGroup" placeholder="Например, 15 ММ">' +
+          '<p><button class="btn gold" id="stStart">Начать задания</button></p></div>';
+        document.getElementById("stStart").onclick = function () {
+          var s = document.getElementById("stSurname").value.trim();
+          var g = document.getElementById("stGroup").value.trim();
+          if (!s || !g) { alert("Введите фамилию и группу."); return; }
+          st.surname = s; st.group = g; st.startedAt = Date.now();
+          renderTasks();
+        };
+      });
     }).catch(function (e) {
-      box.innerHTML = '<div class="card"><h2>Ошибка</h2><p>Не удалось проверить сессию: ' + esc(e.message) + '</p></div>';
+      app.innerHTML = '<div class="card"><h2>Ошибка</h2><p>Не удалось проверить сессию: ' + esc(e.message) + '</p></div>';
     });
+  }
+  function shuffleDefs(defs) {
+    /* Deterministic shuffle so the correct definition is not always first. */
+    var a = defs.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = (i * 7 + 3) % (i + 1);
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
   }
   function renderTasks() {
     var box = document.getElementById("studentBox");
@@ -454,7 +520,7 @@
         '<label><input type="radio" name="tf' + i + '" value="true"> True</label>' +
         '<label><input type="radio" name="tf' + i + '" value="false"> False</label></span></div>';
     }).join("");
-    var defs = ["the people who work on a ship", "the main body of the ship", "the place for navigation", "a floor on a ship", "the back part of the ship", "it moves the ship through the water", "the front part of the ship", "the place with the main engine"];
+    var defs = shuffleDefs(D.tasks.matching.map(function (m) { return m.def; }));
     var match = D.tasks.matching.map(function (m, i) {
       return '<div class="match-row"><b>' + esc(m.word) + '</b><select data-match="' + i + '">' +
         '<option value="">— выбери значение —</option>' +
@@ -571,7 +637,11 @@
   function route() {
     var h = location.hash || "#/";
     document.body.classList.toggle("student-mode", h.indexOf("#/student/") === 0);
-    if (h.indexOf("#/lesson/") === 0) { renderLesson(); return; }
+    if (h.indexOf("#/lesson/") === 0) {
+      var id = h.slice("#/lesson/".length).trim();
+      loadLesson(id, renderLesson);
+      return;
+    }
     if (h.indexOf("#/student/") === 0) { renderStudent(h.slice("#/student/".length).trim().toUpperCase()); return; }
     renderHome();
   }

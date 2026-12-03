@@ -98,6 +98,25 @@ window.ME_DATA = {
       { q: "Which department maintains the main engine?", options: ["The Deck Department", "The Catering Department", "The Engine Department", "The Bridge Department"], answer: 2 }
     ]
   },
+  /* Site photos: [file, caption] per slot. Same photos as the presentation. */
+  photos: {
+    hero: ["container-ship.jpg", "container ship — контейнеровоз"],
+    spread: ["bulk-carrier.jpg", "bulk carrier — балкер"],
+    vocabSide: ["icebreaker.jpg", "icebreaker — ледокол"],
+    s2: [["container-ship.jpg", "Container ship — контейнеровоз"], ["tugboat.jpg", "Tugboat"]],
+    s3: [["propeller.jpg", "Propeller"], ["bridge.jpg", "Bridge"]],
+    s4: [["cargo-deck.jpg", "Cargo on deck"], ["cruise-liner.jpg", "Cruise liner"]],
+    s5: [["bridge.jpg", "Bridge — ходовой мостик"], ["engine-room.jpg", "Engine room"]],
+    s6: [["bulk-carrier.jpg", "Crew at work — bulk carrier"], ["tanker.jpg", "Tanker"]]
+  },
+  pull: "“Ships carry about 80% of all international trade goods.”",
+  slideTitles: {
+    s2: "types of ships — типы судов",
+    s3: "parts of the ship — части судна и экипаж",
+    s4: "types of ships",
+    s5: "parts of the ship",
+    s6: "crew and departments — экипаж"
+  },
   /* Remote copies of the same photos (Wikimedia Commons). Used only when the
      site runs on *.vercel.app, where local assets/ are not deployed yet. */
   photoRemote: {
@@ -115,7 +134,7 @@ window.ME_DATA = {
   },
   topicsSoon: [
     { sem: "3 семестр", items: ["1.1 Образование", "1.2 Российская Федерация. Города", "1.3 Страны изучаемого языка: Великобритания, США", "1.4 Основы делового общения", "1.5 Рейс. Случай в море"] },
-    { sem: "4 семестр", items: ["1.7 Экипаж судна. Посещение судна", "1.8 Рынок труда, трудоустройство", "2.1 Плавательная практика", "2.2 Должностные обязанности судоводителя и судомеханика", "2.3 Саморазвитие в профессии", "2.4 Команды на руль. Команды в машину", "2.5 Приём лоцмана на борт", "2.6 Команды у якоря. Команды швартовки", "2.7 Защита окружающей среды. MARPOL 73/78"] },
+    { sem: "4 семестр", items: ["2.2 Должностные обязанности судоводителя и судомеханика", "2.3 Саморазвитие в профессии", "2.4 Команды на руль. Команды в машину", "2.5 Приём лоцмана на борт", "2.6 Команды у якоря. Команды швартовки", "2.7 Защита окружающей среды. MARPOL 73/78"] },
     { sem: "5 семестр", items: ["3.1 Огни. Сокращения. Английские лоции", "3.2 Якорные стоянки. Общие сокращения", "3.3 Буи и береговые знаки. Сокращения", "3.4 Приливо-отливные течения", "3.5 Опасности. Сокращения. Английские морские карты", "3.6 Прохождение узкостей и каналов", "3.7 Швартовка", "3.8 Буксировка"] },
     { sem: "6 семестр", items: ["3.9 Грузовые работы. Приём и сдача груза. Иски и претензии", "3.10 Санитарный осмотр судна", "3.11 Таможенный досмотр судна", "3.12 Достижения и инновации в науке и технике", "3.13 Техника безопасности и охрана труда", "3.14 Двигатели внутреннего сгорания"] },
     { sem: "8 семестр", items: ["3.16 Стандартный морской навигационный словарь-разговорник", "3.17 Метеосводки", "3.18 Деловое общение в порту", "3.19 Ведение деловой переписки. Техническая документация"] }
