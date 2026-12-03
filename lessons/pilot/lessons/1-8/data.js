@@ -8,8 +8,7 @@ window.ME_DATA = {
     titleEn: "Labour Market. Employment",
     titleRu: "Рынок труда, трудоустройство",
     course: "СГ.02 Иностранный язык в профессиональной деятельности",
-    spec: "26.02.03 Судовождение",
-    level: "A2"
+    spec: "26.02.03 Судовождение"
   },
   goals: [
     "Узнать, как моряк ищет работу и устраивается на судно.",
@@ -26,75 +25,86 @@ window.ME_DATA = {
     { en: "contract", ru: "контракт, трудовой договор", audio: "audio/vocab/07.mp3" },
     { en: "salary", ru: "зарплата (оклад)", audio: "audio/vocab/08.mp3" },
     { en: "to apply for a job", ru: "подавать заявку на работу", audio: "audio/vocab/09.mp3" },
-    { en: "to hire", ru: "нанимать на работу", audio: "audio/vocab/10.mp3" },
-    { en: "experience", ru: "опыт работы", audio: "audio/vocab/11.mp3" },
-    { en: "certificate", ru: "сертификат, свидетельство", audio: "audio/vocab/12.mp3" },
+    { en: "to recruit", ru: "нанимать, набирать экипаж", audio: "audio/vocab/10.mp3" },
+    { en: "sea service", ru: "морской стаж", audio: "audio/vocab/11.mp3" },
+    { en: "certificate of competency", ru: "диплом, свидетельство о компетентности", audio: "audio/vocab/12.mp3" },
     { en: "seaman's book", ru: "мореходная книжка", audio: "audio/vocab/13.mp3" },
     { en: "probation", ru: "испытательный срок", audio: "audio/vocab/14.mp3" },
-    { en: "wages", ru: "заработная плата", audio: "audio/vocab/15.mp3" },
+    { en: "remuneration", ru: "вознаграждение, оплата труда", audio: "audio/vocab/15.mp3" },
     { en: "to sign a contract", ru: "подписывать контракт", audio: "audio/vocab/16.mp3" }
   ],
   textAudio: { src: "audio/full-text-helio.mp3" },
   text: [
-    "Many young people want to work at sea. The labour market for seafarers is very big. Ships need officers, engineers and ratings.",
-    "A seafarer can find a job in different ways. A crewing company helps seafarers to find work. It shows vacancies on ships and talks to employers.",
-    "To apply for a job, a seafarer writes a CV. A CV is a short text about a person: name, education, experience and certificates. The employer reads the CV and chooses good candidates.",
-    "Then the employer invites the seafarer to an interview. At the interview, they talk about experience, English and the job. Good English is very important at sea.",
-    "If the interview is good, the employer offers a contract. The contract is a document about the job: the ship, the position, the salary and the time of work. It is important to sign a contract before you go to sea.",
-    "The salary is the money for the work. Wages are often high at sea, because the work is hard and long.",
-    "To work at sea, a seafarer needs documents. The main documents are a seaman's book, STCW certificates and a medical certificate. A seaman's book shows the sea service of the seafarer.",
-    "A company needs these documents to hire a seafarer. New seafarers often start with a short contract. The first months are probation. During probation, the company checks the work of the seafarer.",
-    "Good experience helps a seafarer to find a better job. After each contract, he can look for a new vacancy with a higher salary."
+    "A career at sea begins with the search for a first vacancy. The labour market for seafarers is highly competitive, because shipping companies need qualified officers, engineers and ratings.",
+    "A seafarer usually looks for work through a crewing company, an intermediary between the shipowner and the crew. It advertises vacancies, checks documents and arranges interviews.",
+    "To apply for a job, a candidate submits a CV listing education, sea service and certificates. If it meets the requirements, the employer invites the applicant to an interview about experience, English and readiness for long voyages.",
+    "At the interview, the candidate is asked about contracts and emergency procedures. Good English is essential at sea, because orders must be understood without delay.",
+    "If the interview is successful, the employer offers a contract, drawn up before the seafarer joins the vessel. It states the ship, the rank, the duration of the voyage and the remuneration, and must be read carefully before signing.",
+    "Remuneration at sea is higher than ashore, because the work is demanding and the crew spends months away from home. The salary is paid for the contract period.",
+    "A seafarer must hold valid documents to sign a contract. These are the seaman's book, in which sea service is recorded, a medical certificate and a certificate of competency under STCW.",
+    "Shipping companies choose to recruit only seafarers whose documents are in order, and newcomers are offered a short first contract. The first months on board are probation, during which the seafarer's work is observed by officers.",
+    "Sea service gained on each contract improves a seafarer's chances, so after every voyage he can apply for a better vacancy with higher remuneration. A record in the seaman's book leads to promotion."
   ],
   outcomes: [
     { title: "Называть слова по теме трудоустройства", desc: "labour market, vacancy, employer, crewing company, CV, interview, contract, salary." },
-    { title: "Рассказывать, как моряк ищет работу", desc: "to apply for a job, CV, interview, to hire." },
-    { title: "Называть документы моряка", desc: "seaman's book, STCW certificates, medical certificate." },
-    { title: "Рассказывать о контракте и зарплате", desc: "contract, salary, wages, probation, to sign a contract." },
+    { title: "Рассказывать, как моряк ищет работу", desc: "to apply for a job, CV, interview, to recruit." },
+    { title: "Называть документы моряка", desc: "seaman's book, certificate of competency, medical certificate, sea service." },
+    { title: "Рассказывать о контракте и зарплате", desc: "contract, salary, remuneration, probation, to sign a contract." },
     { title: "Использовать 16 слов урока", desc: "в речи, в пересказе текста и в ответах на вопросы." }
   ],
   homework: "Пересказ текста «Labour Market. Employment» с использованием слов урока.",
   discussion: [
     "How can a seafarer find a job?",
-    "What is a CV? What do you write in your CV?",
-    "What do people talk about at an interview?",
-    "What documents does a seafarer need to work at sea?",
-    "Why are wages often high at sea?"
+    "What should a CV list?",
+    "What is discussed at an interview?",
+    "What documents must a seafarer hold before signing a contract?",
+    "Why is remuneration at sea usually higher than ashore?"
   ],
   /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2. */
   tasks: {
     maxScore: 30,
     trueFalse: [
-      { s: "Crewing companies help seafarers to find work.", a: true },
-      { s: "A CV is a document about the ship.", a: false },
-      { s: "The employer invites the seafarer to an interview.", a: true },
-      { s: "A seafarer can work at sea without a seaman's book.", a: false },
-      { s: "Probation is the first months of work.", a: true },
-      { s: "Wages at sea are often low.", a: false }
+      { s: "The labour market for seafarers is highly competitive.", a: true },
+      { s: "A crewing company is an intermediary between the shipowner and the crew.", a: true },
+      { s: "A candidate submits a CV after the interview.", a: false },
+      { s: "A contract is drawn up before the seafarer joins the vessel.", a: true },
+      { s: "The salary is paid during leave between voyages.", a: false },
+      { s: "Newcomers are usually offered a long first contract.", a: false }
     ],
     matching: [
-      { word: "labour market", def: "where people look for a job" },
-      { word: "vacancy", def: "a free job in a company" },
-      { word: "employer", def: "a person or a company that gives work" },
-      { word: "crewing company", def: "a company that helps seafarers to find work" },
-      { word: "interview", def: "a talk about the job before work" },
-      { word: "contract", def: "a document about the job" },
-      { word: "salary", def: "the money for the work every month" },
-      { word: "probation", def: "the first months of work, a test time" }
+      { word: "labour market", def: "where employers offer jobs and people look for work" },
+      { word: "crewing company", def: "a company that finds crew for ships and arranges their employment" },
+      { word: "certificate of competency", def: "an official document proving that a seafarer is qualified for a rank" },
+      { word: "sea service", def: "time spent working on board a ship, recorded in the seaman's book" },
+      { word: "probation", def: "the first months of work, during which a new seafarer is observed and assessed" },
+      { word: "remuneration", def: "the money paid for work, including salary and allowances" }
     ],
-    diagramTerms: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"],
+    diagram: {
+      markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
+      options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
+    },
     gaps: [
-      { parts: ["To apply for a job, a seafarer writes a ", "."], options: ["CV", "contract", "book"], answer: "CV" },
-      { parts: ["The ", " is the money for the work."], options: ["salary", "vacancy", "interview"], answer: "salary" },
-      { parts: ["A company needs these documents to ", " a seafarer."], options: ["hire", "sign", "apply"], answer: "hire" },
-      { parts: ["The first months are ", "."], options: ["probation", "wages", "experience"], answer: "probation" }
+      { parts: ["To apply for a job, a candidate submits a ", " listing education, sea service and certificates."], options: ["CV", "contract", "vacancy"], answer: "CV" },
+      { parts: ["The first months on board are ", ", during which the seafarer's work is observed by officers."], options: ["probation", "remuneration", "interview"], answer: "probation" },
+      { parts: ["Shipping companies ", " only seafarers whose documents are in order."], options: ["recruit", "sign", "advertise"], answer: "recruit" },
+      { parts: ["A record in the seaman's book ", " to promotion."], options: ["leads", "applies", "pays"], answer: "leads" }
     ],
     quiz: [
-      { q: "Who helps seafarers to find work?", options: ["A crewing company", "A tanker", "A ship's propeller", "A seaman's book"], answer: 0 },
-      { q: "What does a seafarer write to apply for a job?", options: ["A contract", "A CV", "A seaman's book", "A ticket"], answer: 1 },
-      { q: "What documents does a seafarer need to work at sea?", options: ["Only a CV", "A seaman's book, STCW certificates and a medical certificate", "Only an interview", "A contract and wages"], answer: 1 },
-      { q: "What is probation?", options: ["The salary", "The interview", "The first months of work", "The end of the contract"], answer: 2 }
-    ]
+      { q: "What does a crewing company do?", options: ["It finds crew for ships and arranges their employment", "It builds ships", "It issues certificates of competency", "It pays the salary during leave"], answer: 0 },
+      { q: "When is a contract drawn up?", options: ["After the voyage", "Before the seafarer joins the vessel", "During probation", "After promotion"], answer: 1 },
+      { q: "Which document proves that a seafarer is qualified for a rank?", options: ["A medical certificate", "A certificate of competency", "A CV", "A vacancy list"], answer: 1 },
+      { q: "Why is remuneration at sea usually higher than ashore?", options: ["Because the work is demanding and the crew spends months away from home", "Because the voyages are short", "Because seafarers do not pay taxes", "Because the salary is paid during leave"], answer: 0 }
+    ],
+    logbook: {
+      heading: "08:00 UTC — DECK LOGBOOK ENTRY (M/V ATLANTIC STAR)",
+      parts: ["New crew members embarked at 07:30. Their seamen's books and certificates of competency were checked by the master and found in order. The bosun mustered the newcomers on the ", "{0}", " and showed them their cabins and muster stations. The master signed the ", "{1}", " with the shipping company, and the crew were entered in the ship's articles. Before departure, the chief officer reminded all hands that orders must be obeyed promptly and that, in an emergency, the general alarm is ", "{2}", ". The vessel is expected to sail at 10:00, once the pilot has ", "{3}", " on board."],
+      gaps: [
+        { options: ["main deck", "funnel", "galley"], answer: "main deck" },
+        { options: ["crew agreement", "seaman's book", "muster list"], answer: "crew agreement" },
+        { options: ["seven short blasts and one long blast", "three short blasts", "one long blast"], answer: "seven short blasts and one long blast" },
+        { options: ["embarked", "disembarked", "signed off"], answer: "embarked" }
+      ]
+    }
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
@@ -107,7 +117,7 @@ window.ME_DATA = {
     s5: [["crew-members.jpg", "crew — экипаж"], ["crew-on-deck.jpg", "crew on deck — экипаж на палубе"]],
     s6: [["bulk-carrier.jpg", "bulk carrier — балкер"], ["bridge.jpg", "bridge"]]
   },
-  pull: "“The labour market for seafarers is very big.”",
+  pull: "“Good English is essential at sea, because orders must be understood without delay.”",
   slideTitles: {
     s2: "looking for a job — поиск работы",
     s3: "contract and documents — контракт и документы",
