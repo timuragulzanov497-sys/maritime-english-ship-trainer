@@ -7,8 +7,7 @@ window.ME_DATA = {
     titleEn: "Sea Practice",
     titleRu: "Плавательная практика",
     course: "СГ.02 Иностранный язык в профессиональной деятельности",
-    spec: "26.02.03 Судовождение",
-    level: "A2"
+    spec: "26.02.03 Судовождение"
   },
   goals: [
     "Узнать, что такое плавательная практика.",
@@ -26,74 +25,85 @@ window.ME_DATA = {
     { en: "safety drill", ru: "учебная тревога, тренировка по безопасности", audio: "audio/vocab/08.mp3" },
     { en: "fire drill", ru: "учебная пожарная тревога", audio: "audio/vocab/09.mp3" },
     { en: "logbook", ru: "судовой журнал", audio: "audio/vocab/10.mp3" },
-    { en: "diary", ru: "дневник", audio: "audio/vocab/11.mp3" },
+    { en: "muster station", ru: "место сбора по тревоге", audio: "audio/vocab/11.mp3" },
     { en: "duty", ru: "дежурство, обязанность", audio: "audio/vocab/12.mp3" },
     { en: "to take bearings", ru: "брать пеленги", audio: "audio/vocab/13.mp3" },
     { en: "chart", ru: "морская карта", audio: "audio/vocab/14.mp3" },
     { en: "seasickness", ru: "морская болезнь", audio: "audio/vocab/15.mp3" },
-    { en: "life at sea", ru: "жизнь в море", audio: "audio/vocab/16.mp3" }
+    { en: "bridge team", ru: "вахтенная команда мостика", audio: "audio/vocab/16.mp3" }
   ],
   textAudio: { src: "audio/full-text-helio.mp3" },
   text: [
-    "Sea practice is the first real voyage of a cadet. It is a very important part of training for a future officer. During sea practice, a cadet works on a real ship and learns life at sea.",
-    "Every cadet has a training record book. In this book, the cadet writes all tasks and skills. A mentor helps the cadet. The mentor is an experienced officer.",
-    "The main duty of a cadet is watchkeeping. A cadet learns to keep watch on the bridge with an officer. He watches the sea, the radar, and other ships. He also learns to take bearings and to work with a chart.",
-    "Cadets also take part in mooring. They help to tie the ship to the quay with ropes. It is hard work, but it is very important.",
-    "Safety is the first rule at sea. Every week, the crew has a safety drill. The fire drill is very important. Cadets learn where the lifeboats are and how to use a life jacket.",
-    "Every day, a cadet writes in his diary and in the logbook. In the diary, he writes about his work. In the logbook, he writes the position of the ship, the weather, and the events of the day.",
-    "Life at sea is not easy. Many cadets have seasickness in the first days. But after some days, they feel better and enjoy the sea.",
-    "At the end of sea practice, the mentor signs the training record book. The cadet takes an exam for his work.",
-    "Sea practice makes a cadet a real seaman."
+    "Sea practice is the first real voyage of a cadet, when classroom theory is tested at sea. For several weeks the cadet lives and works aboard a merchant vessel as a member of the crew.",
+    "Before the voyage, every cadet is issued a training record book, in which each task is signed by the mentor — an experienced officer responsible for the cadet's progress.",
+    "The main duty of a cadet is watchkeeping. On the bridge, the cadet keeps watch as part of the bridge team under the officer of the watch: he takes bearings, plots the position on the chart, and reports contacts to the officer.",
+    "Cadets also take part in mooring operations, among the most demanding duties on deck. As the vessel approaches the berth, the cadet handles mooring lines under the bosun's orders, until 'All fast fore and aft' confirms the ship is secured to the quay.",
+    "Safety is the first rule at sea, so every week the crew holds a safety drill. During a fire drill, cadets must reach their muster station and know where the lifeboats are and how to put on a life jacket.",
+    "Every day the cadet makes entries in the logbook and prepares the handover of the watch. In the logbook he records the vessel's position, the weather, and the main events of the day, which the officer of the watch then signs.",
+    "Life on board is not easy. Many cadets suffer from seasickness in the first days at sea, although most recover quickly and soon begin to enjoy life on board.",
+    "At the end of sea practice, the mentor signs the training record book and the cadet sits an examination on his work. If the result is satisfactory, the practice is completed.",
+    "Sea practice turns a cadet into a real seaman."
   ],
   outcomes: [
     { title: "Рассказывать о плавательной практике", desc: "sea practice, cadet, mentor, training record book." },
-    { title: "Называть обязанности курсанта", desc: "watchkeeping, to keep watch, mooring, duty." },
-    { title: "Рассказывать о безопасности на судне", desc: "safety drill, fire drill, lifeboat, life jacket." },
+    { title: "Называть обязанности курсанта", desc: "watchkeeping, bridge team, to keep watch, mooring, duty." },
+    { title: "Рассказывать о безопасности на судне", desc: "safety drill, fire drill, muster station, lifeboat, life jacket." },
     { title: "Использовать 16 слов урока", desc: "в речи и в пересказе текста." },
     { title: "Отвечать на вопросы по тексту", desc: "True / False и вопросы для обсуждения." }
   ],
   homework: "Пересказ текста «Sea Practice» с использованием слов урока.",
   discussion: [
-    "What is sea practice?",
-    "Who helps a cadet on the ship?",
-    "What is the main duty of a cadet?",
-    "What do cadets do during mooring?",
-    "Why is safety the first rule at sea?"
+    "What does a cadet learn during sea practice?",
+    "Who is responsible for a cadet's progress on board?",
+    "What does the bridge team do during a watch?",
+    "What happens during a fire drill?",
+    "Why is the logbook signed by the officer of the watch?"
   ],
   /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2. */
   tasks: {
     maxScore: 30,
     trueFalse: [
-      { s: "Sea practice is the first real voyage of a cadet.", a: true },
-      { s: "The mentor is a young cadet.", a: false },
-      { s: "A cadet learns to keep watch on the bridge.", a: true },
-      { s: "Mooring is a safety drill.", a: false },
-      { s: "A cadet writes in his diary every day.", a: true },
-      { s: "The mentor signs the training record book at the end of sea practice.", a: true }
+      { s: "Sea practice is the first real voyage of a cadet, when classroom theory is tested at sea.", a: true },
+      { s: "The mentor is an experienced officer responsible for the cadet's progress.", a: true },
+      { s: "A cadet keeps watch on the bridge alone, without an officer.", a: false },
+      { s: "During a fire drill, cadets must reach their muster station.", a: true },
+      { s: "The logbook is signed by the cadet himself.", a: false },
+      { s: "At the end of sea practice, the mentor signs the training record book.", a: true }
     ],
     matching: [
-      { word: "sea practice", def: "the first real voyage of a cadet" },
-      { word: "mentor", def: "an experienced officer who helps a cadet" },
-      { word: "watchkeeping", def: "the duty on the bridge" },
-      { word: "mooring", def: "tying the ship to the quay" },
-      { word: "safety drill", def: "training for an emergency at sea" },
-      { word: "logbook", def: "the book with the position of the ship and the weather" },
-      { word: "diary", def: "a book about your work and feelings" },
-      { word: "chart", def: "a map of the sea" }
+      { word: "sea practice", def: "the first real voyage of a cadet, when theory is tested at sea" },
+      { word: "mentor", def: "an experienced officer responsible for a cadet's progress" },
+      { word: "watchkeeping", def: "the duty of keeping watch on the bridge" },
+      { word: "muster station", def: "the place where the crew gathers during a drill" },
+      { word: "bridge team", def: "the team that keeps the navigational watch on the bridge" },
+      { word: "logbook", def: "the book where the vessel's position, weather and events are recorded" }
     ],
-    diagramTerms: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"],
+    diagram: {
+      markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
+      options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
+    },
     gaps: [
-      { parts: ["Every cadet has a training ", " book."], options: ["record", "diary", "chart"], answer: "record" },
-      { parts: ["A cadet learns to ", " watch on the bridge."], options: ["keep", "take", "make"], answer: "keep" },
-      { parts: ["Cadets help to tie the ship to the quay. This is ", "."], options: ["mooring", "seasickness", "diary"], answer: "mooring" },
-      { parts: ["In the ", ", a cadet writes the position of the ship and the weather."], options: ["logbook", "diary", "chart"], answer: "logbook" }
+      { parts: ["Before the voyage, every cadet is issued a training ", " book."], options: ["record", "log", "diary"], answer: "record" },
+      { parts: ["On the bridge, the cadet keeps watch as part of the ", " under the officer of the watch."], options: ["bridge team", "safety drill", "muster station"], answer: "bridge team" },
+      { parts: ["During a fire drill, cadets must reach their ", " and know where the lifeboats are."], options: ["muster station", "berth", "quay"], answer: "muster station" },
+      { parts: ["In the logbook he records the vessel's ", ", the weather, and the main events of the day."], options: ["position", "seasickness", "duty"], answer: "position" }
     ],
     quiz: [
-      { q: "Who helps a cadet during sea practice?", options: ["A passenger", "The mentor", "The cook", "A tourist"], answer: 1 },
-      { q: "What is the main duty of a cadet?", options: ["Cooking meals", "Painting the hull", "Watchkeeping", "Selling tickets"], answer: 2 },
-      { q: "What do cadets do during mooring?", options: ["Tie the ship to the quay", "Take bearings", "Write in the diary", "Sleep in the cabin"], answer: 0 },
-      { q: "What happens at the end of sea practice?", options: ["The ship stops forever", "The diary is lost", "The cadet goes home without an exam", "The mentor signs the training record book"], answer: 3 }
-    ]
+      { q: "Who is responsible for a cadet's progress during sea practice?", options: ["The bosun", "The mentor", "The pilot", "The cook"], answer: 1 },
+      { q: "What does the cadet do on the bridge?", options: ["He cooks for the crew", "He takes bearings and plots the position", "He paints the hull", "He repairs the propeller"], answer: 1 },
+      { q: "What does the report 'All fast fore and aft' mean?", options: ["The anchors are ready", "The ship is secured to the quay", "The fire drill has started", "The watch is over"], answer: 1 },
+      { q: "What happens at the end of sea practice?", options: ["The cadet sits an examination and the mentor signs the training record book", "The logbook is thrown away", "The cadet becomes the captain", "The vessel is sold"], answer: 0 }
+    ],
+    logbook: {
+      heading: "08:00 UTC — DECK LOGBOOK ENTRY (M/V ASTRAKHAN)",
+      parts: ["08:00 — The cadet reported to the bridge for his first watch. The officer of the watch briefed him on the duties of the ", "{0}", " and the standing orders. At 09:30 the crew carried out a fire drill: all hands mustered at their ", "{1}", " and the lifeboats were checked. The cadet plotted the vessel's position on the ", "{2}", " and recorded the weather in the ", "{3}", ". The watch was handed over at 12:00, nothing to report."],
+      gaps: [
+        { options: ["bridge team", "galley", "engine room"], answer: "bridge team" },
+        { options: ["muster stations", "cabins", "berths"], answer: "muster stations" },
+        { options: ["chart", "diary", "funnel"], answer: "chart" },
+        { options: ["logbook", "menu", "radar"], answer: "logbook" }
+      ]
+    }
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
@@ -106,13 +116,13 @@ window.ME_DATA = {
     s5: [["chart-work.jpg", "chart work — работа с картой"], ["bridge-watch.jpg", "on watch — на вахте"]],
     s6: [["lifeboat-drill.jpg", "lifeboat drill"], ["abandon-ship-drill.jpg", "abandon ship drill"]]
   },
-  pull: "“Sea practice is the first real voyage of a cadet.”",
+  pull: "“Sea practice is the first real voyage of a cadet, when classroom theory is tested at sea.”",
   slideTitles: {
     s2: "sea practice — плавательная практика",
     s3: "duties and safety — обязанности и безопасность",
     s4: "the first voyage",
     s5: "watchkeeping and mooring",
-    s6: "safety and life at sea — безопасность и жизнь в море"
+    s6: "safety and life on board — безопасность и жизнь на борту"
   },
   /* Remote copies of the same photos (Wikimedia Commons). Used only when the
      site runs on *.vercel.app, where local assets/ are not deployed yet. */
