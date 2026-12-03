@@ -1,5 +1,7 @@
 /* Content for the pilot lesson — single source of truth is CONTENT.md.
-   Text, vocabulary, tasks and grading scale are copied from it exactly. */
+   Text, vocabulary, tasks and grading scale are copied from it exactly.
+   v5 (2026-12-04): text rewritten harder (~B1, exam-calibrated), vocab
+   swaps: bulk carrier / forecastle; task set rebuilt to 6 types, 30 pts. */
 window.ME_DATA = {
   topic: {
     id: "water-transport",
@@ -7,8 +9,7 @@ window.ME_DATA = {
     titleEn: "Water Transport and Ships",
     titleRu: "Водный транспорт и суда",
     course: "СГ.02 Иностранный язык в профессиональной деятельности",
-    spec: "26.02.03 Судовождение",
-    level: "A2"
+    spec: "26.02.03 Судовождение"
   },
   goals: [
     "Узнать типы судов, части судна и экипаж.",
@@ -16,7 +17,7 @@ window.ME_DATA = {
     "Рассказать о трёх департаментах экипажа."
   ],
   vocab: [
-    { en: "water transport", ru: "водный транспорт", tr: "УО-тэр ТРЭН-спорт", audio: "audio/vocab/01.mp3" },
+    { en: "bulk carrier", ru: "балкер", audio: "audio/vocab/01.mp3" },
     { en: "cargo ship", ru: "грузовое судно", tr: "КАР-гоу шип", audio: "audio/vocab/02.mp3" },
     { en: "container ship", ru: "контейнеровоз", tr: "кэн-ТЭЙ-нэр шип", audio: "audio/vocab/03.mp3" },
     { en: "tanker", ru: "танкер", tr: "ТЭН-кэр", audio: "audio/vocab/04.mp3" },
@@ -29,74 +30,83 @@ window.ME_DATA = {
     { en: "propeller", ru: "винт, гребной винт", tr: "про-ПЭ-лэр", audio: "audio/vocab/11.mp3" },
     { en: "bridge", ru: "мостик, ходовой мостик", tr: "бридж", audio: "audio/vocab/12.mp3" },
     { en: "engine room", ru: "машинное отделение", tr: "ЭН-джин рум", audio: "audio/vocab/13.mp3" },
-    { en: "crew", ru: "экипаж", tr: "кру", audio: "audio/vocab/14.mp3" },
+    { en: "forecastle", ru: "полубак", audio: "audio/vocab/14.mp3" },
     { en: "deck department", ru: "палубная служба", tr: "дек ди-ПАРТ-мэнт", audio: "audio/vocab/15.mp3" },
     { en: "chief engineer", ru: "старший механик", tr: "чиф эн-джи-НИР", audio: "audio/vocab/16.mp3" }
   ],
-  vocabExtra: "Также в тексте: passenger ship — пассажирское судно, cruise liner — круизный лайнер. " +
-    "Master / Captain — капитан; Chief Officer — старший помощник капитана; Chief Cook — старший повар; " +
-    "Bosun — боцман; Able Seaman — матрос 1-го класса.",
-  textAudio: { src: "audio/full-text-helio.mp3", voice: "Helio", speed: 90, note: "Полная озвучка текста — голос Helio, скорость 90." },
+  textAudio: { src: "audio/full-text-helio.mp3" },
   text: [
-    "Water transport is very important for the world economy. Ships carry about 80% of all international trade goods. There are many types of water transport.",
-    "Cargo ships carry dry goods. For example, container ships transport goods in large metal boxes. Tankers carry liquid cargo, such as oil, gas, or chemicals. Passenger ships and cruise liners carry people. There are also special ships. Tugboats help big ships to dock in the port. Icebreakers clear the way for other ships in icy waters.",
-    "Every ship has specific parts. The main body of the ship is the hull. The front part is the bow, and the back part is the stern. The floors on the ship are called decks. The ship moves through the water using a propeller.",
-    "The most important place for navigation is the bridge. Here, the officers navigate the ship, control the speed, and watch the radar. The engine room is located in the lower part of the ship. It has the main engine, which gives power to the propeller.",
-    "The people who work on a ship are the crew. The crew is divided into three main departments: the Deck Department, the Engine Department, and the Catering Department.",
-    "The Deck Department is responsible for navigation and cargo operations. The head of the ship is the Master, or Captain. He is in command of the whole vessel. The Chief Officer is the head of the Deck Department. Navigators, the Bosun, and Able Seamen also work in this department. Cadets study on the bridge and learn how to navigate the ship.",
-    "The Engine Department is responsible for the ship’s machinery. The Chief Engineer is the head of this department. Engineers and mechanics work in the engine room. They maintain the main engine, generators, and pumps.",
-    "The Catering Department provides food and services. The Chief Cook prepares meals for the crew.",
-    "All departments work together to keep the ship safe."
+    "Water transport remains the backbone of world trade: about 80% of all international cargo is carried by sea. Although aircraft are faster, no other transport can move such volumes of goods so cheaply.",
+    "Cargo ships carry dry goods, while bulk carriers transport unpackaged cargo such as grain, coal or iron ore. Container ships carry goods in steel boxes, while tankers carry liquid cargo. Passenger ships and cruise liners carry people, tugboats assist large vessels in port, and icebreakers clear the way through ice.",
+    "The main body of a vessel is the hull: the forward part is the bow, the after part the stern, and the raised deck at the bow is the forecastle. The decks are the floors of the ship, and the propeller, driven by the main engine, pushes the vessel forward.",
+    "The bridge is where the ship is controlled. From here, the officers navigate, control her speed and watch the radar. Below decks, the engine room houses the main engine, generators and pumps.",
+    "Everyone who works on board belongs to the crew, which is divided into three departments: Deck, Engine and Catering.",
+    "The Deck Department is responsible for navigation, cargo operations and deck maintenance. The Master is in command of the whole vessel, assisted by the Chief Officer, the head of the department. Navigators, the Bosun and Able Seamen work on deck, and cadets train on the bridge.",
+    "The Engine Department looks after the machinery on board. The Chief Engineer is in charge of the department, and the engineers and mechanics maintain the main engine, the generators and the pumps.",
+    "The Catering Department provides food for the crew, and the Chief Cook is responsible for preparing the meals.",
+    "All three departments work together to keep the vessel and her crew safe."
   ],
   outcomes: [
-    { title: "Называть типы судов", desc: "cargo ship, container ship, tanker, tugboat, icebreaker, passenger ship." },
-    { title: "Называть части судна", desc: "hull, bow, stern, deck, propeller, bridge, engine room." },
+    { title: "Называть типы судов", desc: "cargo ship, bulk carrier, container ship, tanker, tugboat, icebreaker, passenger ship." },
+    { title: "Называть части судна", desc: "hull, bow, stern, forecastle, deck, propeller, bridge, engine room." },
     { title: "Рассказывать о департаментах", desc: "Deck, Engine and Catering Departments: who works there and what they do." },
     { title: "Использовать 16 слов урока", desc: "в речи и в пересказе текста." },
     { title: "Отвечать на вопросы по тексту", desc: "True / False и вопросы для обсуждения." }
   ],
   homework: "Пересказ текста «Water Transport and Ships» с использованием слов урока.",
   discussion: [
-    "What types of ships do you know?",
+    "Why is water transport called the backbone of world trade?",
+    "What is the difference between a bulk carrier and a container ship?",
     "What is the most important place on a ship? Why?",
     "Who is in command of the ship?",
-    "What does the Engine Department do?",
-    "Why do all departments work together?"
+    "Why must all three departments work together?"
   ],
-  /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2. */
+  /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2.
+     Split: True/False 6, Matching 6, Diagram 6, Fill-the-gaps 4, Quiz 4, Logbook cloze 4. */
   tasks: {
     maxScore: 30,
     trueFalse: [
-      { s: "Tankers transport goods in large metal boxes.", a: false },
-      { s: "The bow is the front part of the ship.", a: true },
-      { s: "The bridge is located in the lower part of the ship.", a: false },
-      { s: "Tugboats help big ships to dock in the port.", a: true },
+      { s: "About 80% of all international cargo is carried by sea.", a: true },
+      { s: "Bulk carriers transport unpackaged cargo such as grain and coal.", a: true },
+      { s: "Tankers carry goods in steel boxes.", a: false },
+      { s: "The forecastle is the raised deck at the bow of the vessel.", a: true },
       { s: "The Chief Engineer is the head of the Deck Department.", a: false },
-      { s: "Cadets study on the bridge and learn to navigate.", a: true }
+      { s: "Cadets train on the bridge.", a: true }
     ],
     matching: [
-      { word: "hull", def: "the main body of the ship" },
-      { word: "bow", def: "the front part of the ship" },
-      { word: "stern", def: "the back part of the ship" },
-      { word: "deck", def: "a floor on a ship" },
-      { word: "propeller", def: "it moves the ship through the water" },
-      { word: "bridge", def: "the place for navigation" },
-      { word: "engine room", def: "the place with the main engine" },
-      { word: "crew", def: "the people who work on a ship" }
+      { word: "bulk carrier", def: "a ship that carries unpackaged dry cargo such as grain or coal" },
+      { word: "forecastle", def: "the raised deck at the bow of the vessel" },
+      { word: "hull", def: "the main body of a vessel" },
+      { word: "propeller", def: "it pushes the vessel forward through the water" },
+      { word: "bridge", def: "the place from which the ship is controlled" },
+      { word: "engine room", def: "the compartment that houses the main engine" }
     ],
-    diagramTerms: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"],
+    diagram: {
+      markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
+      options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
+    },
     gaps: [
-      { parts: ["Container ships transport goods in large metal ", "."], options: ["boxes", "ships", "waters"], answer: "boxes" },
-      { parts: ["The ", " is the front part of the ship."], options: ["bow", "stern", "hull"], answer: "bow" },
-      { parts: ["The Chief ", " is the head of the Engine Department."], options: ["Engineer", "Officer", "Cook"], answer: "Engineer" },
-      { parts: ["The ", " Department provides food and services."], options: ["Catering", "Deck", "Engine"], answer: "Catering" }
+      { parts: ["Bulk carriers transport unpackaged cargo such as grain, coal or ", "."], options: ["iron ore", "steel boxes", "liquid gas"], answer: "iron ore" },
+      { parts: ["The decks are the floors of the ship, and the ", ", driven by the main engine, pushes the vessel forward."], options: ["propeller", "forecastle", "bridge"], answer: "propeller" },
+      { parts: ["The Master is in command of the whole vessel, assisted by the ", ", the head of the department."], options: ["Chief Officer", "Chief Engineer", "Chief Cook"], answer: "Chief Officer" },
+      { parts: ["The Catering Department provides food for the crew, and the ", " is responsible for preparing the meals."], options: ["Chief Cook", "Bosun", "Master"], answer: "Chief Cook" }
     ],
     quiz: [
-      { q: "Which ship carries oil, gas, or chemicals?", options: ["Tanker", "Tugboat", "Icebreaker", "Container ship"], answer: 0 },
-      { q: "Who is in command of the whole vessel?", options: ["The Chief Officer", "The Master (Captain)", "The Bosun", "The Chief Engineer"], answer: 1 },
-      { q: "Where do officers navigate the ship?", options: ["In the engine room", "On the deck", "On the bridge", "In the galley"], answer: 2 },
-      { q: "Which department maintains the main engine?", options: ["The Deck Department", "The Catering Department", "The Engine Department", "The Bridge Department"], answer: 2 }
-    ]
+      { q: "Which vessel carries unpackaged dry cargo such as grain or coal?", options: ["Bulk carrier", "Tanker", "Tugboat", "Passenger ship"], answer: 0 },
+      { q: "What is the forecastle?", options: ["The raised deck at the bow", "The lowest deck of the hull", "The place where meals are prepared", "The compartment with the main engine"], answer: 0 },
+      { q: "Who assists the Master and heads the Deck Department?", options: ["The Chief Engineer", "The Chief Officer", "The Chief Cook", "The Bosun"], answer: 1 },
+      { q: "Which department looks after the main engine, the generators and the pumps?", options: ["The Deck Department", "The Catering Department", "The Engine Department", "The Bridge Department"], answer: 2 }
+    ],
+    logbook: {
+      heading: "08:00 UTC — DECK LOGBOOK ENTRY (M/V NORTHERN STAR)",
+      parts: ["Vessel under way at reduced speed in the traffic separation scheme. Bulk carrier sighted ahead, crossing from ", "{0}", ". Master ordered the officer of the watch to monitor the ", "{1}", " and keep clear of the crossing vessel. Deck crew mustered on the ", "{2}", " to prepare the anchors for letting go. Chief Engineer reported the main engine ready for ", "{3}", " on arrival."],
+      gaps: [
+        { options: ["port", "stern", "funnel"], answer: "port" },
+        { options: ["radar", "galley", "propeller"], answer: "radar" },
+        { options: ["forecastle", "bridge", "engine room"], answer: "forecastle" },
+        { options: ["manoeuvring", "loading", "docking"], answer: "manoeuvring" }
+      ]
+    }
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
@@ -109,7 +119,7 @@ window.ME_DATA = {
     s5: [["bridge.jpg", "Bridge — ходовой мостик"], ["engine-room.jpg", "Engine room"]],
     s6: [["bulk-carrier.jpg", "Crew at work — bulk carrier"], ["tanker.jpg", "Tanker"]]
   },
-  pull: "“Ships carry about 80% of all international trade goods.”",
+  pull: "“Water transport remains the backbone of world trade: about 80% of all international cargo is carried by sea.”",
   slideTitles: {
     s2: "types of ships — типы судов",
     s3: "parts of the ship — части судна и экипаж",

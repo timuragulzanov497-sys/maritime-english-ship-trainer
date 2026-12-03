@@ -93,6 +93,10 @@
     try { return JSON.parse(localStorage.getItem(demoKey("results_" + code)) || "[]"); } catch (e) { return []; }
   }
   function demoSaveResults(code, arr) { localStorage.setItem(demoKey("results_" + code), JSON.stringify(arr)); }
+  function demoProgress(code) {
+    try { return JSON.parse(localStorage.getItem(demoKey("progress_" + code)) || "[]"); } catch (e) { return []; }
+  }
+  function demoSaveProgress(code, arr) { localStorage.setItem(demoKey("progress_" + code), JSON.stringify(arr)); }
 
   function genCode() {
     var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "";
@@ -144,6 +148,32 @@
       }
       return Promise.resolve(demoResults(code));
     },
+    /* Live progress: upsert one student's progress record (keyed by
+       surname+group), list all progress records for a session. Demo mode
+       keeps them in localStorage, same browser only. */
+    saveProgress: function (code, progress) {
+      if (isLive()) {
+        return fetch(apiBase() + "/api/session/" + code + "/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(progress) })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+      }
+      return new Promise(function (res) {
+        var arr = demoProgress(code), found = false;
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i].surname === progress.surname && arr[i].group === progress.group) { arr[i] = progress; found = true; break; }
+        }
+        if (!found) arr.push(progress);
+        demoSaveProgress(code, arr);
+        res({ ok: true });
+      });
+    },
+    listProgress: function (code) {
+      if (isLive()) {
+        return fetch(apiBase() + "/api/session/" + code + "/progress").then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status); return r.json();
+        });
+      }
+      return Promise.resolve(demoProgress(code));
+    },
     finishSession: function (code) {
       if (isLive()) {
         return fetch(apiBase() + "/api/session/" + code, { method: "DELETE" }).then(function (r) {
@@ -153,6 +183,7 @@
       return new Promise(function (res) {
         var ss = demoSessions(); delete ss[code]; demoSaveSessions(ss);
         localStorage.removeItem(demoKey("results_" + code));
+        localStorage.removeItem(demoKey("progress_" + code));
         res({ ok: true });
       });
     }
@@ -197,8 +228,7 @@
     if (n === 1) return '<div class="slide-head"><div class="kicker">СГ.02 • Иностранный язык в профессиональной деятельности</div><h3>' + slideTitleHtml(t.titleEn) + '</h3></div>' +
       '<div class="slide-body"><p class="en"><b>' + esc(t.titleRu) + '.</b> Тема ' + esc(t.code) + ' • Специальность 26.02.03 Судовождение</p>' +
       '<img class="hero" src="' + photoURL(ph.hero[0]) + '" alt="' + esc(ph.hero[1]) + '">' +
-      '<h3 style="margin-top:16px">Цели урока</h3><p class="en">' + D.goals.map(function (g, i) { return (i + 1) + '. ' + esc(g); }).join("<br>") + '</p>' +
-      '<p class="muted">Урок для курсантов • Уровень A2</p></div>';
+      '<h3 style="margin-top:16px">Цели урока</h3><p class="en">' + D.goals.map(function (g, i) { return (i + 1) + '. ' + esc(g); }).join("<br>") + '</p></div>';
     if (n === 2) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>' + esc(D.slideTitles.s2) + '</h3></div>' +
       '<div class="slide-body">' + vocabRows(0, 6) +
       '<div class="photo-row">' + ph.s2.map(photoFigure).join("") + '</div></div>';
@@ -239,7 +269,7 @@
     html += '<div class="photo-row">' + photos.map(photoFigure).join("") + '</div></div>';
     return html;
   }
-  function shipSVG(interactive) {
+  function shipSVG(interactive, markers) {
     /* Simple side-view ship diagram. Points (viewBox 760x300):
        bow 690,150 · stern 70,150 · hull 380,200 · deck 380,120 · propeller 640,245 · bridge 545,55 · funnel 470,75 · anchor 120,240 */
     var pts = { bow: [690, 150], stern: [70, 150], hull: [380, 200], deck: [380, 120], propeller: [640, 245], bridge: [545, 55], funnel: [470, 75], anchor: [120, 240] };
@@ -247,10 +277,18 @@
        never on the navy hull / bridge / funnel shapes and never past the
        right edge of the viewBox. [x, y, text-anchor] */
     var lbl = { bow: [706, 155, "start"], stern: [70, 122, "middle"], hull: [380, 248, "middle"], deck: [396, 125, "start"], propeller: [624, 250, "end"], bridge: [545, 38, "middle"], funnel: [470, 58, "middle"], anchor: [136, 245, "start"] };
+    /* Interactive (task 3): only the given markers, numbered 1..N, the number
+       inside the circle. Static (slide 3): all 8 points with term labels. */
+    var keys = interactive ? (markers || Object.keys(pts)) : Object.keys(pts);
     var dots = "";
-    Object.keys(pts).forEach(function (k) {
-      dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="11"></circle>' +
-        '<text x="' + lbl[k][0] + '" y="' + lbl[k][1] + '" text-anchor="' + lbl[k][2] + '">' + (interactive ? "?" : k) + '</text></g>';
+    keys.forEach(function (k, i) {
+      if (interactive) {
+        dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="11"></circle>' +
+          '<text x="' + pts[k][0] + '" y="' + (pts[k][1] + 5) + '" text-anchor="middle" style="fill:#F6F4EE">' + (i + 1) + '</text></g>';
+      } else {
+        dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="11"></circle>' +
+          '<text x="' + lbl[k][0] + '" y="' + lbl[k][1] + '" text-anchor="' + lbl[k][2] + '">' + k + '</text></g>';
+      }
     });
     return '<svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="Ship diagram">' +
       '<rect x="10" y="10" width="740" height="280" fill="#EAE6DB" stroke="#D8D2C2" rx="4"></rect>' +
@@ -278,6 +316,7 @@
 
   /* ---------- home ---------- */
   function renderHome() {
+    stopProgressTimer();
     D = PILOT_DATA; CUR = LESSONS[0];
     var first = LESSONS[0];
     var activeCodes = LESSONS.map(function (L) { return L.code + " "; });
@@ -285,12 +324,11 @@
     (PILOT_DATA.topicsSoon || []).forEach(function (g) {
       g.items.forEach(function (it) {
         for (var i = 0; i < activeCodes.length; i++) if (it.indexOf(activeCodes[i]) === 0) return;
-        soonRows += '<tr><td data-label="тема">' + esc(it) + '</td><td data-label="уровень">—</td><td data-label="статус"><span class="muted">скоро</span></td></tr>';
+        soonRows += '<tr><td data-label="тема">' + esc(it) + '</td><td data-label="статус"><span class="muted">скоро</span></td></tr>';
       });
     });
     var activeRows = LESSONS.map(function (L) {
       return '<tr class="active-row"><td data-label="тема"><b>Тема ' + esc(L.code) + ' — ' + esc(L.titleEn) + '</b><br><span class="muted">' + esc(L.titleRu) + ' · СГ.02 Иностранный язык в профессиональной деятельности</span></td>' +
-        '<td data-label="уровень">A2</td>' +
         '<td data-label="статус"><a href="#/lesson/' + esc(L.id) + '">открыть урок →</a></td></tr>';
     }).join("");
     app.innerHTML =
@@ -299,12 +337,12 @@
       '<p>Готовые уроки по темам программы: слайды, вокабуляр с озвучкой, текст с озвучкой.</p>' +
       '<p class="hero-links"><a class="hero-link" href="#/lesson/' + esc(first.id) + '">открыть урок ' + esc(first.code) + ' →</a>' +
       '<a class="hero-link dim dl-btn" href="files/' + esc(first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
-      '<p class="hero-meta">СГ.02 · 26.02.03 Судовождение · уровень A2</p></div>' +
+      '<p class="hero-meta">СГ.02 · 26.02.03 Судовождение</p></div>' +
       '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
       modeBanner() +
       '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем</span><h2>все темы программы</h2>' +
       '</div>' +
-      '<table class="log-table"><thead><tr><th>тема</th><th>уровень</th><th>статус</th></tr></thead><tbody>' +
+      '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
       activeRows + soonRows +
       '</tbody></table></section>' +
       '<section class="log-note"><details><summary>Подключение бэкенда (Worker + KV)</summary>' +
@@ -325,6 +363,7 @@
   /* ---------- teacher lesson ---------- */
   var curSlide = 1, curSession = null;
   function renderLesson() {
+    stopProgressTimer();
     var t = D.topic;
     var ph = D.photos;
     app.innerHTML = modeBanner() +
@@ -434,7 +473,8 @@
       '<p><button class="btn small" id="refreshGrades">Обновить оценки</button> ' +
       '<button class="btn danger small" id="finishLesson">Завершить урок</button></p>' +
       '<p class="muted">«Завершить урок» удаляет сессию и все оценки (' + Backend.mode() + ' режим). Сессии также удаляются автоматически через 24 часа.</p></div></div>' +
-      '<div id="gradesBox"><p class="muted">Оценок пока нет.</p></div>';
+      '<div id="gradesBox"><p class="muted">Оценок пока нет.</p></div>' +
+      '<div id="progressBox"></div>';
     try {
       var qr = qrcode(0, "M");
       qr.addData(url); qr.make();
@@ -442,9 +482,10 @@
     } catch (e) {
       document.getElementById("qr").innerHTML = '<p class="muted">QR-код не построился, используйте ссылку и код выше.</p>';
     }
-    document.getElementById("refreshGrades").onclick = loadGrades;
+    document.getElementById("refreshGrades").onclick = function () { loadGrades(); loadProgress(); };
     document.getElementById("finishLesson").onclick = function () {
       if (!confirm("Завершить урок? Сессия " + curSession + " и все оценки будут удалены.")) return;
+      stopProgressTimer();
       Backend.finishSession(curSession).then(function () {
         curSession = null;
         try { localStorage.removeItem("me_last_session"); } catch (e) {}
@@ -454,6 +495,9 @@
       });
     };
     loadGrades();
+    loadProgress();
+    stopProgressTimer();
+    progressTimer = setInterval(loadProgress, 15000);
   }
   function loadGrades() {
     if (!curSession) return;
@@ -462,19 +506,67 @@
     Backend.listResults(curSession).then(function (rows) {
       if (!rows.length) { box.innerHTML = '<p class="muted">Оценок пока нет.</p>'; return; }
       rows.sort(function (a, b) { return (a.submittedAt || "").localeCompare(b.submittedAt || ""); });
-      box.innerHTML = '<table class="grades"><tr><th>Фамилия</th><th>Группа</th><th>Баллы</th><th>%</th><th>Оценка</th><th>Время</th><th>Сдано</th></tr>' +
+      box.innerHTML = '<table class="grades"><tr><th>Фамилия</th><th>Группа</th><th>Баллы</th><th>%</th><th>Оценка</th><th>Сдано</th></tr>' +
         rows.map(function (r) {
           return '<tr><td>' + esc(r.surname) + '</td><td>' + esc(r.group) + '</td><td>' + r.score + ' / ' + r.max + '</td><td>' + r.pct + '%</td>' +
-            '<td class="grade' + r.grade + '">' + r.grade + '</td><td>' + r.seconds + ' с</td><td>' + esc((r.submittedAt || "").slice(0, 19).replace("T", " ")) + '</td></tr>';
+            '<td class="grade' + r.grade + '">' + r.grade + '</td><td>' + esc((r.submittedAt || "").slice(0, 19).replace("T", " ")) + '</td></tr>';
         }).join("") + '</table><p class="muted">Всего сдавших: ' + rows.length + ' • Режим: ' + Backend.mode() + '</p>';
     }).catch(function (e) {
       box.innerHTML = '<p class="demo-note">Не удалось загрузить оценки: ' + esc(e.message) + '</p>';
     });
   }
 
+  /* ---------- teacher live progress ---------- */
+  var progressTimer = null;
+  function stopProgressTimer() { if (progressTimer) { clearInterval(progressTimer); progressTimer = null; } }
+  function fmtElapsed(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var m = Math.floor(s / 60);
+    var ss = s % 60;
+    return (m < 10 ? "0" + m : m) + ":" + (ss < 10 ? "0" + ss : ss);
+  }
+  var PROG_TICKS = [["tf", "True/False"], ["matching", "Сопоставление"], ["diagram", "Схема"], ["gaps", "Пропуски"], ["quiz", "Квиз"], ["logbook", "Логбук"]];
+  function loadProgress() {
+    if (!curSession) return;
+    var box = document.getElementById("progressBox");
+    if (!box) return;
+    Promise.all([Backend.listProgress(curSession), Backend.listResults(curSession)]).then(function (res) {
+      var box2 = document.getElementById("progressBox");
+      if (!box2) return;
+      var prog = res[0] || [], grades = res[1] || [];
+      var head = '<h3 style="margin-top:20px">Прогресс учеников</h3>' +
+        (isLive() ? "" : '<p class="muted">Демо-режим: прогресс виден только в этом браузере.</p>');
+      if (!prog.length) { box2.innerHTML = head + '<p class="muted">Пока никто не начал задания.</p>'; return; }
+      var doneByKey = {};
+      grades.forEach(function (r) { doneByKey[r.surname + "|" + r.group] = r; });
+      var now = Date.now();
+      prog.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+      box2.innerHTML = head + prog.map(function (p) {
+        var done = doneByKey[p.surname + "|" + p.group];
+        var elapsed = fmtElapsed(((done ? (p.updatedAt || now) : now)) - (p.startedAt || now));
+        var pct = p.total ? Math.round(p.answered / p.total * 100) : 0;
+        var ticks = PROG_TICKS.map(function (t) {
+          return t[1] + " " + ((p.perTask && p.perTask[t[0]]) || "0");
+        }).join(" · ");
+        var cur = p.currentTask ? esc(p.currentTask.name) : "";
+        return '<div style="border-bottom:1px solid var(--line);padding:12px 0">' +
+          '<b>' + esc(p.surname) + '</b> · ' + esc(p.group) +
+          (cur ? ' — ' + cur : "") +
+          (done ? ' · <b class="grade' + done.grade + '">сдано: ' + done.score + '/' + done.max + ', оценка ' + done.grade + '</b>' : ' · <span class="muted">в работе</span>') +
+          '<br><span class="muted">' + p.answered + ' / ' + p.total + ' · время: ' + elapsed + '</span>' +
+          '<div class="progress" style="margin:8px 0"><div style="width:' + pct + '%"></div></div>' +
+          '<p class="muted" style="margin:0">' + esc(ticks) + '</p></div>';
+      }).join("");
+    }).catch(function (e) {
+      var box3 = document.getElementById("progressBox");
+      if (box3) box3.innerHTML = '<h3 style="margin-top:20px">Прогресс учеников</h3><p class="demo-note">Не удалось загрузить прогресс: ' + esc(e.message) + '</p>';
+    });
+  }
+
   /* ---------- student ---------- */
   var st = null;
   function renderStudent(code) {
+    stopProgressTimer();
     Backend.getSession(code).then(function (sess) {
       if (!sess) {
         app.innerHTML = '<div class="card"><h2>Сессия не найдена</h2><p>Код <b>' + esc(code) + '</b> не активен: урок завершён или код введён неверно. Попросите преподавателя показать новый QR-код.</p></div>';
@@ -483,10 +575,12 @@
       loadLesson(sess.topic, function () {
         var t = D.topic;
         app.innerHTML = '<div class="card"><span class="kicker">Задания • Тема ' + esc(t.code) + '</span><h2>' + esc(t.titleEn) + '</h2>' +
-          '<p class="muted">' + esc(t.titleRu) + ' • 5 заданий • 30 баллов • Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p></div>' +
+          '<p class="muted">' + esc(t.titleRu) + ' • 6 заданий • ' + D.tasks.maxScore + ' баллов • Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p></div>' +
           '<div id="studentBox"></div>';
         var box = document.getElementById("studentBox");
-        st = { code: code, surname: "", group: "", startedAt: null, answers: { tf: {}, match: {}, diagram: {}, gaps: {}, quiz: {} }, diagramStep: 0, diagramScore: 0 };
+        st = { code: code, surname: "", group: "", startedAt: null,
+          diagramSelected: null, diagramSolved: {}, diagramScore: 0,
+          logbookScore: 0, logbookChecked: false };
         box.innerHTML = '<div class="card"><h2>Кто проходит задания?</h2>' +
           (isLive() ? "" : '<p class="demo-note"><b>ДЕМО-РЕЖИМ.</b> Результаты сохраняются только в этом браузере (демо). На уроке с бэкендом они уйдут преподавателю.</p>') +
           '<label>Фамилия</label><input type="text" id="stSurname" placeholder="Например, Иванов">' +
@@ -537,46 +631,186 @@
           return '<label><input type="radio" name="quiz' + i + '" value="' + j + '"> ' + esc(o) + '</label>';
         }).join("") + '</div>';
     }).join("");
+    var lb = D.tasks.logbook;
+    var lbParts = lb.parts.map(function (p) {
+      var m = /^\{(\d+)\}$/.exec(p);
+      if (!m) return esc(p);
+      var gi = parseInt(m[1], 10);
+      return '<select data-log="' + gi + '"><option value="">—</option>' +
+        lb.gaps[gi].options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select>';
+    }).join("");
+    var diag = D.tasks.diagram;
+    var diagList = diag.markers.map(function (k, i) {
+      return '<p class="muted" data-diag-item="' + k + '">Маркер №' + (i + 1) + ' — …</p>';
+    }).join("");
     box.innerHTML =
       '<div class="progress"><div id="taskProg" style="width:0%"></div></div>' +
-      '<div class="task"><h3>1. True or False? — 6 баллов</h3><p class="muted">Прочитай утверждения и выбери True или False.</p>' + tf + '</div>' +
-      '<div class="task"><h3>2. Сопоставь слово и значение — 8 баллов</h3>' + match + '</div>' +
-      '<div class="task"><h3>3. Схема судна — 8 баллов</h3><p class="muted" id="diagPrompt">Нажми «Начать», затем нажимай на точку, которая означает показанное слово.</p>' +
-      '<p><button class="btn small" id="diagStart">Начать схему</button></p><div id="diagBox">' + shipSVG(true) + '</div></div>' +
+      '<p class="muted" id="taskProgLabel">0 из ' + D.tasks.maxScore + '</p>' +
+      '<div class="task"><h3>1. True or False? — 6 баллов</h3>' + tf + '</div>' +
+      '<div class="task"><h3>2. Сопоставь слово и значение — 6 баллов</h3>' + match + '</div>' +
+      '<div class="task"><h3>3. Схема судна — 6 баллов</h3>' +
+      '<div id="diagBox">' + shipSVG(true, diag.markers) + '</div>' +
+      '<p id="diagLabel"><b>Выбери маркер на схеме.</b></p>' +
+      '<p><select id="diagTerm"><option value="">— выбери слово —</option>' +
+      diag.options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select> ' +
+      '<button class="btn small" id="diagCheck">Проверить</button></p>' +
+      '<div id="diagList">' + diagList + '</div></div>' +
       '<div class="task"><h3>4. Заполни пропуски — 4 балла</h3>' + gaps + '</div>' +
       '<div class="task"><h3>5. Квиз — выбери ответ — 4 балла</h3>' + quiz + '</div>' +
+      '<div class="task"><h3>6. Логбук — выбери слово — 4 балла</h3>' +
+      '<p><b>' + esc(lb.heading) + '</b></p>' +
+      '<div style="font-family:\'Martian Mono\',monospace;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--red);padding:20px;border-radius:4px;line-height:2.1">' + lbParts + '</div>' +
+      '<p style="margin-top:12px"><button class="btn small" id="logCheck">Проверить логбук</button> <span id="logMsg" class="muted"></span></p></div>' +
       '<p><button class="btn gold" id="stSubmit">Отправить результат</button></p>' +
       '<p class="muted">После отправки результат уйдёт преподавателю. Вернуться и исправить уже нельзя.</p>';
-    document.getElementById("diagStart").onclick = startDiagram;
     document.querySelectorAll("#diagBox .hot").forEach(function (g) {
-      g.addEventListener("click", function () { diagramClick(g.getAttribute("data-term")); });
+      g.addEventListener("click", function () { diagramSelect(g.getAttribute("data-term")); });
+    });
+    document.getElementById("diagCheck").onclick = diagramCheck;
+    document.getElementById("logCheck").onclick = checkLogbook;
+    box.querySelectorAll('input[type="radio"], select').forEach(function (el) {
+      el.addEventListener("change", updateProgress);
     });
     document.getElementById("stSubmit").onclick = submitStudent;
+    updateProgress();
   }
-  function startDiagram() {
-    st.diagramStep = 0; st.diagramScore = 0; st.answers.diagram = {};
-    document.querySelectorAll("#diagBox .hot").forEach(function (g) { g.classList.remove("done", "wrong"); });
-    document.getElementById("diagStart").disabled = true;
-    diagramPrompt();
-  }
-  function diagramPrompt() {
-    var terms = D.tasks.diagramTerms;
-    var el = document.getElementById("diagPrompt");
-    if (!el) return;
-    if (st.diagramStep >= terms.length) { el.textContent = "Схема пройдена: " + st.diagramScore + " из 8."; return; }
-    el.innerHTML = "Термин " + (st.diagramStep + 1) + " из 8: <b>" + esc(terms[st.diagramStep]) + "</b> — нажми на точку на схеме.";
-  }
-  function diagramClick(term) {
-    var terms = D.tasks.diagramTerms;
-    if (st.diagramStep >= terms.length) return;
-    var want = terms[st.diagramStep];
+  /* ---------- diagram (task 3): pick a numbered marker, pick its term, check ---------- */
+  function diagramSelect(term) {
+    if (st.diagramSolved[term]) return;
+    st.diagramSelected = term;
+    document.querySelectorAll("#diagBox .hot").forEach(function (g) {
+      var c = g.querySelector("circle");
+      if (c) { c.style.stroke = ""; c.style.strokeWidth = ""; }
+    });
     var g = document.querySelector('#diagBox .hot[data-term="' + term + '"]');
-    var ok = term === want;
-    if (ok) { st.diagramScore++; if (g) g.classList.add("done"); }
-    else if (g) { g.classList.add("wrong"); setTimeout(function () { if (g) g.classList.remove("wrong"); }, 900); }
-    st.answers.diagram[want] = ok;
-    st.diagramStep++;
-    diagramPrompt();
+    if (g) {
+      var c = g.querySelector("circle");
+      if (c) { c.style.stroke = "#B23A25"; c.style.strokeWidth = "4"; }
+    }
+    var idx = D.tasks.diagram.markers.indexOf(term);
+    var lbl = document.getElementById("diagLabel");
+    if (lbl) lbl.innerHTML = "Маркер №" + (idx + 1) + " — выбери слово в списке и нажми «Проверить».";
+    var sel = document.getElementById("diagTerm");
+    if (sel) sel.value = "";
+  }
+  function diagramCheck() {
+    var term = st.diagramSelected;
+    var sel = document.getElementById("diagTerm");
+    if (!term) { alert("Сначала выбери маркер на схеме."); return; }
+    if (!sel || !sel.value) { alert("Выбери слово в списке."); return; }
+    var g = document.querySelector('#diagBox .hot[data-term="' + term + '"]');
+    var lbl = document.getElementById("diagLabel");
+    if (sel.value === term) {
+      st.diagramSolved[term] = true;
+      st.diagramScore++;
+      if (g) {
+        g.classList.add("done");
+        var c = g.querySelector("circle");
+        if (c) { c.style.stroke = ""; c.style.strokeWidth = ""; }
+      }
+      var item = document.querySelector('[data-diag-item="' + term + '"]');
+      if (item) {
+        item.textContent = "Маркер №" + (D.tasks.diagram.markers.indexOf(term) + 1) + " — " + term;
+        item.style.color = "#1E7A34";
+      }
+      var next = null;
+      D.tasks.diagram.markers.forEach(function (k) { if (!next && !st.diagramSolved[k]) next = k; });
+      st.diagramSelected = null;
+      if (next) diagramSelect(next);
+      else if (lbl) lbl.innerHTML = "Схема пройдена: " + st.diagramScore + " из " + D.tasks.diagram.markers.length + ".";
+      updateProgress();
+    } else {
+      if (g) { g.classList.add("wrong"); setTimeout(function () { if (g) g.classList.remove("wrong"); }, 900); }
+      if (lbl) lbl.textContent = "Неверно — попробуй ещё раз.";
+    }
+  }
+  /* ---------- logbook cloze (task 6): grade all 4 gaps at once, then lock ---------- */
+  function checkLogbook() {
+    var lb = D.tasks.logbook;
+    var missing = [];
+    lb.gaps.forEach(function (g, i) {
+      var s = document.querySelector('select[data-log="' + i + '"]');
+      if (!s || !s.value) missing.push(i + 1);
+    });
+    if (missing.length) { alert("Логбук: заполни все пропуски (№" + missing.join(", ") + ")."); return; }
+    var score = 0;
+    lb.gaps.forEach(function (g, i) {
+      var s = document.querySelector('select[data-log="' + i + '"]');
+      var ok = s.value === g.answer;
+      if (ok) score++;
+      s.style.borderColor = ok ? "#1E7A34" : "#B23A25";
+      s.style.background = ok ? "#E7F0E8" : "#F7E8E4";
+      s.disabled = true;
+    });
+    st.logbookScore = score;
+    st.logbookChecked = true;
+    var msg = document.getElementById("logMsg");
+    if (msg) msg.textContent = "Логбук: " + score + " из " + lb.gaps.length + " верно.";
+    var btn = document.getElementById("logCheck");
+    if (btn) btn.disabled = true;
+    updateProgress();
+  }
+  /* ---------- progress bar + live progress ---------- */
+  function taskCounts() {
+    var c = { tf: 0, matching: 0, diagram: 0, gaps: 0, quiz: 0, logbook: 0 };
+    D.tasks.trueFalse.forEach(function (q, i) {
+      if (document.querySelector('input[name="tf' + i + '"]:checked')) c.tf++;
+    });
+    D.tasks.matching.forEach(function (m, i) {
+      var s = document.querySelector('select[data-match="' + i + '"]');
+      if (s && s.value) c.matching++;
+    });
+    c.diagram = st ? st.diagramScore : 0;
+    D.tasks.gaps.forEach(function (g, i) {
+      var s = document.querySelector('select[data-gap="' + i + '"]');
+      if (s && s.value) c.gaps++;
+    });
+    D.tasks.quiz.forEach(function (q, i) {
+      if (document.querySelector('input[name="quiz' + i + '"]:checked')) c.quiz++;
+    });
+    D.tasks.logbook.gaps.forEach(function (g, i) {
+      var s = document.querySelector('select[data-log="' + i + '"]');
+      if (s && s.value) c.logbook++;
+    });
+    return c;
+  }
+  function currentProgress() {
+    var c = taskCounts();
+    var defs = [
+      { key: "tf", name: "True or False?", n: c.tf, total: D.tasks.trueFalse.length },
+      { key: "matching", name: "Сопоставь слово и значение", n: c.matching, total: D.tasks.matching.length },
+      { key: "diagram", name: "Схема судна", n: c.diagram, total: D.tasks.diagram.markers.length },
+      { key: "gaps", name: "Заполни пропуски", n: c.gaps, total: D.tasks.gaps.length },
+      { key: "quiz", name: "Квиз — выбери ответ", n: c.quiz, total: D.tasks.quiz.length },
+      { key: "logbook", name: "Логбук — выбери слово", n: c.logbook, total: D.tasks.logbook.gaps.length }
+    ];
+    var answered = 0, cur = null;
+    defs.forEach(function (d, i) {
+      answered += d.n;
+      if (!cur && d.n < d.total) cur = { name: d.name, index: i + 1 };
+    });
+    if (!cur) cur = { name: "Все задания выполнены", index: 6 };
+    var perTask = {};
+    defs.forEach(function (d) { perTask[d.key] = d.n + "/" + d.total; });
+    return {
+      surname: st.surname, group: st.group, currentTask: cur,
+      answered: answered, total: D.tasks.maxScore, perTask: perTask,
+      startedAt: st.startedAt, updatedAt: Date.now()
+    };
+  }
+  function updateProgress() {
+    if (!st || !st.startedAt) return null;
+    var p = currentProgress();
+    var bar = document.getElementById("taskProg");
+    if (bar) bar.style.width = Math.round(p.answered / p.total * 100) + "%";
+    var lbl = document.getElementById("taskProgLabel");
+    if (lbl) lbl.textContent = p.answered + " из " + p.total;
+    saveProgress(p);
+    return p;
+  }
+  function saveProgress(p) {
+    if (!st || !st.surname || !st.startedAt) return;
+    Backend.saveProgress(st.code, p || currentProgress()).catch(function () {});
   }
   function submitStudent() {
     var missing = [];
@@ -587,13 +821,14 @@
       var v = document.querySelector('select[data-match="' + i + '"]').value;
       if (!v) missing.push("задание 2, «" + m.word + "»");
     });
-    if (st.diagramStep < D.tasks.diagramTerms.length) missing.push("задание 3 (схема)");
+    if (st.diagramScore < D.tasks.diagram.markers.length) missing.push("задание 3 (схема)");
     D.tasks.gaps.forEach(function (g, i) {
       if (!document.querySelector('select[data-gap="' + i + '"]').value) missing.push("задание 4, №" + (i + 1));
     });
     D.tasks.quiz.forEach(function (q, i) {
       if (!document.querySelector('input[name="quiz' + i + '"]:checked')) missing.push("задание 5, №" + (i + 1));
     });
+    if (!st.logbookChecked) missing.push("задание 6 (логбук)");
     if (missing.length) { alert("Не всё заполнено: " + missing.join("; ")); return; }
     var score = 0;
     D.tasks.trueFalse.forEach(function (q, i) {
@@ -610,11 +845,11 @@
     D.tasks.quiz.forEach(function (q, i) {
       if (parseInt(document.querySelector('input[name="quiz' + i + '"]:checked').value, 10) === q.answer) score++;
     });
+    score += st.logbookScore;
     var max = D.tasks.maxScore;
     var pct = Math.round(score / max * 100);
     var grade = gradeOf(pct);
-    var seconds = Math.round((Date.now() - st.startedAt) / 1000);
-    var result = { surname: st.surname, group: st.group, score: score, max: max, pct: pct, grade: grade, seconds: seconds };
+    var result = { surname: st.surname, group: st.group, score: score, max: max, pct: pct, grade: grade };
     var btn = document.getElementById("stSubmit");
     btn.disabled = true; btn.textContent = "Отправка…";
     Backend.submitResult(st.code, result).then(function () {
@@ -629,7 +864,7 @@
     box.innerHTML = '<div class="card"><h2>Результат отправлен</h2>' +
       '<p>' + esc(r.surname) + ', ' + esc(r.group) + '</p>' +
       '<p class="result-big">' + r.score + ' / ' + r.max + ' — ' + r.pct + '%</p>' +
-      '<p>Оценка: <b class="grade' + r.grade + '" style="font-size:1.4rem">' + r.grade + '</b> • Время: ' + r.seconds + ' с</p>' +
+      '<p>Оценка: <b class="grade' + r.grade + '" style="font-size:1.4rem">' + r.grade + '</b></p>' +
       '<p class="muted">Преподаватель видит этот результат в таблице оценок на уроке.</p></div>';
   }
 
