@@ -1,0 +1,10 @@
+name = "me-lessons-sessions"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "ME_SESSIONS"
+# Create the namespace first (needs Cloudflare login):
+#   npx wrangler kv namespace create ME_SESSIONS
+# then paste the returned id here:
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
