@@ -79,8 +79,9 @@ window.ME_DATA = {
       { word: "logbook", def: "the book where the vessel's position, weather and events are recorded" }
     ],
     diagram: {
-      markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
-      options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
+      title: "Плавательная практика: ключевые этапы",
+      markers: ["training record book", "mentor", "bridge team", "chart", "mooring", "muster station"],
+      options: ["training record book", "mentor", "bridge team", "chart", "mooring", "muster station", "seasickness", "cabin"]
     },
     gaps: [
       { parts: ["Before the voyage, every cadet is issued a training ", " book."], options: ["record", "log", "diary"], answer: "record" },
