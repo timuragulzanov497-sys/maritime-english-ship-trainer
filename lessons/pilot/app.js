@@ -239,13 +239,28 @@
     if (n === 4) return textSlide(4, "Текст, часть 1 — " + D.slideTitles.s4, [0, 1], ph.s4);
     if (n === 5) return textSlide(5, "Текст, часть 2 — " + D.slideTitles.s5, [2, 3], ph.s5);
     if (n === 6) return textSlide(6, "Текст, часть 3 — " + D.slideTitles.s6, [4, 5, 6, 7, 8], ph.s6);
-    if (n === 7) return '<div class="slide-head"><div class="kicker">Tasks • Задания на уроке</div><h3>True or False? — Верно или неверно?</h3></div>' +
-      '<div class="slide-body">' + D.tasks.trueFalse.map(function (q, i) {
-        return '<p class="en">' + (i + 1) + '. ' + esc(q.s) + ' <span class="muted">( ___ )</span></p>';
-      }).join("") +
-      '<p class="muted">Ответы: ' + D.tasks.trueFalse.map(function (q, i) { return (i + 1) + " — " + (q.a ? "T" : "F"); }).join(", ") + '</p><h3>Обсуждение — Discussion</h3>' +
-      D.discussion.map(function (q, i) { return '<p class="en">' + (i + 1) + '. ' + esc(q) + '</p>'; }).join("") +
-      '</div>';
+    if (n === 7) {
+      var tk = D.tasks;
+      var feN = (tk.findError && tk.findError.length) || 3;
+      var taskRows = [
+        ["1. True or False?", tk.trueFalse.length],
+        ["2. Сопоставь слово и значение", tk.matching.length],
+        ["3. " + ((tk.diagram && tk.diagram.title) || "Схема"), tk.diagram.markers.length],
+        ["4. Заполни пропуски", tk.gaps.length],
+        ["5. Квиз — выбери ответ", tk.quiz.length],
+        ["6. Логбук — выбери слово", tk.logbook.gaps.length],
+        ["7. Найди ошибку", feN],
+        ["8. Послушай и выбери", 3]
+      ];
+      return '<div class="slide-head"><div class="kicker">Tasks • Задания на уроке</div><h3>Задания — ' + tk.maxScore + ' баллов</h3></div>' +
+        '<div class="slide-body">' + taskRows.map(function (r) {
+          return '<p class="en">' + esc(r[0]) + ' — <b>' + r[1] + (r[1] === 1 ? ' балл' : (r[1] >= 2 && r[1] <= 4 ? ' балла' : ' баллов')) + '</b></p>';
+        }).join("") +
+        '<p class="en"><b>Всего: ' + tk.maxScore + ' баллов.</b></p>' +
+        '<p class="muted">Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p><h3>Обсуждение — Discussion</h3>' +
+        D.discussion.map(function (q, i) { return '<p class="en">' + (i + 1) + '. ' + esc(q) + '</p>'; }).join("") +
+        '</div>';
+    }
     return '<div class="slide-head"><div class="kicker">Итог урока • Learning outcomes</div><h3>Что должен освоить курсант</h3></div>' +
       '<div class="slide-body">' + D.outcomes.map(function (o, i) {
         return '<div class="outcome-row"><span class="vnum">0' + (i + 1) + '</span><div><b>' + esc(o.title) + '</b><br>' + esc(o.desc) + '</div></div>';
@@ -365,6 +380,45 @@
     };
   }
 
+  /* Teacher-only answer key (lesson page only — never rendered on the
+     student page). Content-based: correct words/answers, so it stays valid
+     no matter how the student page shuffles questions and options. Uses the
+     loaded lesson's own data object D, never window.ME_DATA. */
+  function teacherAnswerKeyHTML() {
+    var tk = D.tasks;
+    var h = '<section class="card" id="answerKey"><h3>Ответы к заданиям — только для преподавателя</h3>' +
+      '<p><button class="btn small" id="keyToggle">Показать ответы</button></p><div id="keyBody" style="display:none">';
+    h += '<p><b>1. True or False?</b></p><ol>' + tk.trueFalse.map(function (q) {
+      return '<li>' + esc(q.s) + ' — <b>' + (q.a ? "True" : "False") + '</b></li>';
+    }).join("") + '</ol>';
+    h += '<p><b>2. Сопоставь слово и значение</b></p><ol>' + tk.matching.map(function (m) {
+      return '<li><b>' + esc(m.word) + '</b> — ' + esc(m.def) + '</li>';
+    }).join("") + '</ol>';
+    h += '<p><b>3. ' + esc((tk.diagram && tk.diagram.title) || "Схема") + '</b></p><ol>' + tk.diagram.markers.map(function (k) {
+      return '<li>Маркер №' + (tk.diagram.markers.indexOf(k) + 1) + ' — <b>' + esc(k) + '</b></li>';
+    }).join("") + '</ol>';
+    h += '<p><b>4. Заполни пропуски</b></p><ol>' + tk.gaps.map(function (g) {
+      return '<li>' + esc(g.parts[0]) + '<b>' + esc(g.answer) + '</b>' + esc(g.parts[1]) + '</li>';
+    }).join("") + '</ol>';
+    h += '<p><b>5. Квиз</b></p><ol>' + tk.quiz.map(function (q) {
+      return '<li>' + esc(q.q) + ' — <b>' + esc(q.options[q.answer]) + '</b></li>';
+    }).join("") + '</ol>';
+    h += '<p><b>6. Логбук</b></p><ol>' + tk.logbook.gaps.map(function (g, i) {
+      return '<li>Пропуск №' + (i + 1) + ' — <b>' + esc(g.answer) + '</b></li>';
+    }).join("") + '</ol>';
+    if (tk.findError && tk.findError.length) {
+      h += '<p><b>7. Найди ошибку</b></p><ol>' + tk.findError.map(function (it) {
+        return '<li>' + esc(it.text) + ' — неверное слово: <b>' + esc(it.wrong) + '</b>, правильно: <b>' + esc(it.options[it.answer]) + '</b></li>';
+      }).join("") + '</ol>';
+    } else {
+      h += '<p><b>7. Найди ошибку</b></p><p class="muted">Задания этого типа пока не добавлены в материалы урока.</p>';
+    }
+    h += '<p><b>8. Послушай и выбери</b></p><p class="muted">Три случайных слова из вокабуляра урока (16 слов): правильный ответ — то слово, которое звучит. Слова урока: ' +
+      D.vocab.map(function (v) { return esc(v.en); }).join(", ") + '.</p>';
+    h += '<p class="muted">Всего: ' + tk.maxScore + ' баллов. Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p>';
+    return h + '</div></section>';
+  }
+
   /* ---------- teacher lesson ---------- */
   var curSlide = 1, curSession = null;
   function renderLesson() {
@@ -407,8 +461,16 @@
       '<div class="spread-main"><p><button class="btn" id="startSession">Начать задания — создать сессию и QR-код</button> ' +
       '<span id="resumeBox"></span></p>' +
       '<div id="sessionBox"></div></div></section>' +
+      teacherAnswerKeyHTML() +
       '<div class="closing-bar"><span>maritime english · тема ' + esc(t.code) + ' · ' + esc(t.titleEn.toLowerCase()) + '</span></div>';
     bindSlideNav();
+    var keyBtn = document.getElementById("keyToggle");
+    if (keyBtn) keyBtn.onclick = function () {
+      var body = document.getElementById("keyBody");
+      var open = body.style.display === "none";
+      body.style.display = open ? "" : "none";
+      keyBtn.textContent = open ? "Скрыть ответы" : "Показать ответы";
+    };
     document.querySelectorAll(".play-btn").forEach(function (b) {
       b.onclick = function () { playAudio(b.getAttribute("data-audio"), b, b.getAttribute("data-word")); };
     });
@@ -524,7 +586,7 @@
   /* ---------- teacher live progress ---------- */
   var progressTimer = null;
   function stopProgressTimer() { if (progressTimer) { clearInterval(progressTimer); progressTimer = null; } }
-  var PROG_TICKS = [["tf", "True/False"], ["matching", "Сопоставление"], ["diagram", "Схема"], ["gaps", "Пропуски"], ["quiz", "Квиз"], ["logbook", "Логбук"]];
+  var PROG_TICKS = [["tf", "True/False"], ["matching", "Сопоставление"], ["diagram", "Схема"], ["gaps", "Пропуски"], ["quiz", "Квиз"], ["logbook", "Логбук"], ["findError", "Найди ошибку"], ["listen", "Послушай"]];
   function loadProgress() {
     if (!curSession) return;
     var box = document.getElementById("progressBox");
@@ -572,12 +634,13 @@
       loadLesson(sess.topic, function () {
         var t = D.topic;
         app.innerHTML = '<div class="card"><span class="kicker">Задания • Тема ' + esc(t.code) + '</span><h2>' + esc(t.titleEn) + '</h2>' +
-          '<p class="muted">' + esc(t.titleRu) + ' • 6 заданий • ' + D.tasks.maxScore + ' баллов • Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p></div>' +
+          '<p class="muted">' + esc(t.titleRu) + ' • 8 заданий • ' + D.tasks.maxScore + ' баллов • Оценка: 90–100% = 5, 75–89% = 4, 60–74% = 3, меньше 60% = 2.</p></div>' +
           '<div id="studentBox"></div>';
         var box = document.getElementById("studentBox");
-        st = { code: code, surname: "", group: "", startedAt: null,
-          diagramSelected: null, diagramSolved: {}, diagramScore: 0,
-          logbookScore: 0, logbookChecked: false };
+        st = { code: code, surname: "", group: "", startedAt: null, submitted: false,
+          data: D, /* lesson data captured at task start; scoring/feedback use this, never window.ME_DATA */
+          diagramSelected: null, diagramAns: {},
+          att: null /* per-attempt shuffle map, built in renderTasks */ };
         box.innerHTML = '<div class="card"><h2>Кто проходит задания?</h2>' +
           (isLive() ? "" : '<p class="demo-note"><b>ДЕМО-РЕЖИМ.</b> Результаты сохраняются только в этом браузере (демо). На уроке с бэкендом они уйдут преподавателю.</p>') +
           '<label>Фамилия</label><input type="text" id="stSurname" placeholder="Например, Иванов">' +
@@ -595,85 +658,167 @@
       app.innerHTML = '<div class="card"><h2>Ошибка</h2><p>Не удалось проверить сессию: ' + esc(e.message) + '</p></div>';
     });
   }
-  function shuffleDefs(defs) {
-    /* Deterministic shuffle so the correct definition is not always first. */
-    var a = defs.slice();
+  /* Lesson data for the student flow: the data object captured when the
+     student started the tasks (see the req-8 quirk: window.ME_DATA can stay
+     stale after hash-only navigation, so never use it here). */
+  function TD() { return (st && st.data) ? st.data : D; }
+  /* Fresh Math.random shuffle on every call — no seed, no persistence, so
+     every page load reshuffles question and option order. */
+  function shuffle(arr) {
+    var a = arr.slice();
     for (var i = a.length - 1; i > 0; i--) {
-      var j = (i * 7 + 3) % (i + 1);
+      var j = Math.floor(Math.random() * (i + 1));
       var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
     }
     return a;
   }
+  function shuffledIdx(n) {
+    var a = [];
+    for (var i = 0; i < n; i++) a.push(i);
+    return shuffle(a);
+  }
+  /* Find-the-mistake: highlight the wrong word (it occurs exactly once in
+     the sentence, per the data contract). */
+  function highlightWrong(text, wrong) {
+    var idx = String(text).indexOf(wrong);
+    if (idx < 0) return esc(text);
+    return esc(text.slice(0, idx)) + '<b style="color:#B23A25;background:#F7E8E4;padding:0 4px;border-radius:3px">' + esc(wrong) + '</b>' + esc(text.slice(idx + wrong.length));
+  }
   function renderTasks() {
     var box = document.getElementById("studentBox");
-    var tf = D.tasks.trueFalse.map(function (q, i) {
-      return '<div class="tf-row"><span>' + (i + 1) + '. ' + esc(q.s) + '</span><span class="opts">' +
-        '<label><input type="radio" name="tf' + i + '" value="true"> True</label>' +
-        '<label><input type="radio" name="tf' + i + '" value="false"> False</label></span></div>';
+    var tk = TD().tasks;
+    /* Per-attempt shuffle map: display order (original indices) and option
+       order for every task. Scoring/feedback always resolve through the
+       ORIGINAL index, so shuffling never changes the right answer. */
+    var att = {
+      tfOrder: shuffledIdx(tk.trueFalse.length),
+      matchOrder: shuffledIdx(tk.matching.length),
+      defOrder: shuffledIdx(tk.matching.length),
+      diagOptOrder: shuffle(tk.diagram.options.slice()),
+      gapsOrder: shuffledIdx(tk.gaps.length),
+      gapsOpt: {},
+      quizOrder: shuffledIdx(tk.quiz.length),
+      quizOpt: {},
+      logOpt: {},
+      feOrder: [],
+      feOpt: {},
+      listen: []
+    };
+    tk.gaps.forEach(function (g, i) { att.gapsOpt[i] = shuffle(g.options.slice()); });
+    tk.quiz.forEach(function (q, i) { att.quizOpt[i] = shuffledIdx(q.options.length); });
+    tk.logbook.gaps.forEach(function (g, i) { att.logOpt[i] = shuffle(g.options.slice()); });
+    if (tk.findError) {
+      att.feOrder = shuffledIdx(tk.findError.length);
+      tk.findError.forEach(function (it, i) { att.feOpt[i] = shuffledIdx(it.options.length); });
+    }
+    /* Listen-and-choose: 3 random words from the lesson's 16 vocab entries;
+       each item plays that word's own mp3, options = the word + 2 random
+       distractors from the same vocab list. No data.js entry needed. */
+    shuffledIdx(TD().vocab.length).slice(0, 3).forEach(function (wi) {
+      var distract = shuffledIdx(TD().vocab.length).filter(function (x) { return x !== wi; }).slice(0, 2);
+      att.listen.push({ wordIdx: wi, options: shuffle([wi].concat(distract)) });
+    });
+    st.att = att;
+
+    var tf = att.tfOrder.map(function (orig, d) {
+      var q = tk.trueFalse[orig];
+      return '<div class="tf-row" data-tf-row="' + orig + '"><span>' + (d + 1) + '. ' + esc(q.s) + '</span><span class="opts">' +
+        '<label><input type="radio" name="tf' + orig + '" value="true"> True</label>' +
+        '<label><input type="radio" name="tf' + orig + '" value="false"> False</label></span></div>';
     }).join("");
-    var defs = shuffleDefs(D.tasks.matching.map(function (m) { return m.def; }));
-    var match = D.tasks.matching.map(function (m, i) {
-      return '<div class="match-row"><b>' + esc(m.word) + '</b><select data-match="' + i + '">' +
+    var defs = att.defOrder.map(function (orig) { return tk.matching[orig].def; });
+    var match = att.matchOrder.map(function (orig) {
+      var m = tk.matching[orig];
+      return '<div class="match-row" data-match-row="' + orig + '"><b>' + esc(m.word) + '</b><select data-match="' + orig + '">' +
         '<option value="">— выбери значение —</option>' +
         defs.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join("") + '</select></div>';
     }).join("");
-    var gaps = D.tasks.gaps.map(function (g, i) {
-      return '<p class="en">' + (i + 1) + '. ' + esc(g.parts[0]) +
-        '<select data-gap="' + i + '"><option value="">…</option>' + g.options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select>' +
+    var gaps = att.gapsOrder.map(function (orig, d) {
+      var g = tk.gaps[orig];
+      return '<p class="en" data-gap-row="' + orig + '">' + (d + 1) + '. ' + esc(g.parts[0]) +
+        '<select data-gap="' + orig + '"><option value="">…</option>' + att.gapsOpt[orig].map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select>' +
         esc(g.parts[1]) + '</p>';
     }).join("");
-    var quiz = D.tasks.quiz.map(function (q, i) {
-      return '<div class="quiz-q"><b>' + (i + 1) + '. ' + esc(q.q) + '</b>' +
-        q.options.map(function (o, j) {
-          return '<label><input type="radio" name="quiz' + i + '" value="' + j + '"> ' + esc(o) + '</label>';
+    var quiz = att.quizOrder.map(function (orig, d) {
+      var q = tk.quiz[orig];
+      return '<div class="quiz-q" data-quiz-row="' + orig + '"><b>' + (d + 1) + '. ' + esc(q.q) + '</b>' +
+        att.quizOpt[orig].map(function (oi) {
+          return '<label><input type="radio" name="quiz' + orig + '" value="' + oi + '"> ' + esc(q.options[oi]) + '</label>';
         }).join("") + '</div>';
     }).join("");
-    var lb = D.tasks.logbook;
+    var lb = tk.logbook;
     var lbParts = lb.parts.map(function (p) {
       var m = /^\{(\d+)\}$/.exec(p);
       if (!m) return esc(p);
       var gi = parseInt(m[1], 10);
       return '<select data-log="' + gi + '"><option value="">—</option>' +
-        lb.gaps[gi].options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select>';
+        att.logOpt[gi].map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select>';
     }).join("");
-    var diag = D.tasks.diagram;
+    var diag = tk.diagram;
     var diagList = diag.markers.map(function (k, i) {
-      return '<p class="muted" data-diag-item="' + k + '">Маркер №' + (i + 1) + ' — …</p>';
+      return '<p class="muted" data-diag-item="' + esc(k) + '">Маркер №' + (i + 1) + ' — …</p>';
     }).join("");
+    var feBlock = "";
+    if (tk.findError) {
+      var fe = att.feOrder.map(function (orig, d) {
+        var it = tk.findError[orig];
+        return '<div class="quiz-q" data-fe-row="' + orig + '"><b>' + (d + 1) + '. ' + highlightWrong(it.text, it.wrong) + '</b>' +
+          '<p class="muted" style="margin:6px 0">Выделенное слово неверное — выбери слово, которое должно стоять вместо него.</p>' +
+          att.feOpt[orig].map(function (oi) {
+            return '<label><input type="radio" name="fe' + orig + '" value="' + oi + '"> ' + esc(it.options[oi]) + '</label>';
+          }).join("") + '</div>';
+      }).join("");
+      feBlock = '<div class="task"><h3>7. Найди ошибку — 3 балла</h3>' + fe + '</div>';
+    }
+    var listenBlock = '<div class="task"><h3>8. Послушай и выбери — 3 балла</h3>' +
+      att.listen.map(function (item, k) {
+        var v = TD().vocab[item.wordIdx];
+        return '<div class="quiz-q" data-listen-row="' + k + '"><b>' + (k + 1) + '. Послушай и выбери слово, которое звучит: </b>' +
+          '<button class="play-btn" data-audio="' + esc(res(v.audio)) + '" data-word="' + esc(v.en) + '" aria-label="Listen">▶</button>' +
+          item.options.map(function (wi) {
+            return '<label><input type="radio" name="listen' + k + '" value="' + wi + '"> ' + esc(TD().vocab[wi].en) + '</label>';
+          }).join("") + '</div>';
+      }).join("") + '</div>';
     box.innerHTML =
       '<div class="progress"><div id="taskProg" style="width:0%"></div></div>' +
-      '<p class="muted" id="taskProgLabel">0 из ' + D.tasks.maxScore + '</p>' +
+      '<p class="muted" id="taskProgLabel">0 из ' + tk.maxScore + '</p>' +
       '<div class="task"><h3>1. True or False? — 6 баллов</h3>' + tf + '</div>' +
       '<div class="task"><h3>2. Сопоставь слово и значение — 6 баллов</h3>' + match + '</div>' +
       '<div class="task"><h3>3. ' + esc(diag.title || "Ключевые понятия") + ' — 6 баллов</h3>' +
       '<div id="diagBox">' + topicSVG(true, diag.markers) + '</div>' +
-      '<p id="diagLabel"><b>Выбери маркер на схеме.</b></p>' +
+      '<p id="diagLabel"><b>Выбери маркер на схеме, потом слово в списке — ответ запишется сразу.</b></p>' +
       '<p><select id="diagTerm"><option value="">— выбери слово —</option>' +
-      diag.options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select> ' +
-      '<button class="btn small" id="diagCheck">Проверить</button></p>' +
+      att.diagOptOrder.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select></p>' +
       '<div id="diagList">' + diagList + '</div></div>' +
       '<div class="task"><h3>4. Заполни пропуски — 4 балла</h3>' + gaps + '</div>' +
       '<div class="task"><h3>5. Квиз — выбери ответ — 4 балла</h3>' + quiz + '</div>' +
       '<div class="task"><h3>6. Логбук — выбери слово — 4 балла</h3>' +
       '<p><b>' + esc(lb.heading) + '</b></p>' +
-      '<div style="font-family:\'Martian Mono\',monospace;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--red);padding:20px;border-radius:4px;line-height:2.1">' + lbParts + '</div>' +
-      '<p style="margin-top:12px"><button class="btn small" id="logCheck">Проверить логбук</button> <span id="logMsg" class="muted"></span></p></div>' +
+      '<div id="logText" style="font-family:\'Martian Mono\',monospace;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--red);padding:20px;border-radius:4px;line-height:2.1">' + lbParts + '</div></div>' +
+      feBlock + listenBlock +
       '<p><button class="btn gold" id="stSubmit">Отправить результат</button></p>' +
-      '<p class="muted">После отправки результат уйдёт преподавателю. Вернуться и исправить уже нельзя.</p>';
+      '<p class="muted">Баллы считаются один раз — при отправке. Можно отправить, даже если ответил не на всё: без ответа — 0 баллов за задание. После отправки результат уйдёт преподавателю. Вернуться и исправить уже нельзя.</p>';
     document.querySelectorAll("#diagBox .hot").forEach(function (g) {
       g.addEventListener("click", function () { diagramSelect(g.getAttribute("data-term")); });
     });
-    document.getElementById("diagCheck").onclick = diagramCheck;
-    document.getElementById("logCheck").onclick = checkLogbook;
+    document.getElementById("diagTerm").addEventListener("change", diagramAnswer);
+    box.querySelectorAll(".listen-play, .play-btn").forEach(function (b) {
+      if (!b.closest("[data-listen-row]")) return;
+      b.onclick = function () { playAudio(b.getAttribute("data-audio"), b, b.getAttribute("data-word")); };
+    });
     box.querySelectorAll('input[type="radio"], select').forEach(function (el) {
       el.addEventListener("change", updateProgress);
     });
     document.getElementById("stSubmit").onclick = submitStudent;
     updateProgress();
   }
-  /* ---------- diagram (task 3): pick a numbered marker, pick its term, check ---------- */
+
+  /* ---------- diagram (task 3): pick a numbered marker, pick its term.
+     No check button: choosing a term records the answer for the selected
+     marker at once; the answer can be changed any time before submitting
+     by clicking the marker again. Marker POSITIONS stay fixed. ---------- */
   function diagramSelect(term) {
-    if (st.diagramSolved[term]) return;
+    if (st.submitted) return;
     st.diagramSelected = term;
     document.querySelectorAll("#diagBox .hot").forEach(function (g) {
       var c = g.querySelector("circle");
@@ -684,114 +829,97 @@
       var c = g.querySelector("circle");
       if (c) { c.style.stroke = "#B23A25"; c.style.strokeWidth = "4"; }
     }
-    var idx = D.tasks.diagram.markers.indexOf(term);
+    var idx = TD().tasks.diagram.markers.indexOf(term);
     var lbl = document.getElementById("diagLabel");
-    if (lbl) lbl.innerHTML = "Маркер №" + (idx + 1) + " — выбери слово в списке и нажми «Проверить».";
+    if (lbl) lbl.innerHTML = "Маркер №" + (idx + 1) + " — выбери слово в списке, ответ запишется сразу" +
+      (st.diagramAns[term] ? " (сейчас: " + esc(st.diagramAns[term]) + ")." : ".");
     var sel = document.getElementById("diagTerm");
-    if (sel) sel.value = "";
+    if (sel) sel.value = st.diagramAns[term] || "";
   }
-  function diagramCheck() {
+  function diagramAnswer() {
+    if (st.submitted) return;
+    var sel = document.getElementById("diagTerm");
+    if (!sel || !sel.value) return;
     var term = st.diagramSelected;
-    var sel = document.getElementById("diagTerm");
-    if (!term) { alert("Сначала выбери маркер на схеме."); return; }
-    if (!sel || !sel.value) { alert("Выбери слово в списке."); return; }
-    var g = document.querySelector('#diagBox .hot[data-term="' + term + '"]');
-    var lbl = document.getElementById("diagLabel");
-    if (sel.value === term) {
-      st.diagramSolved[term] = true;
-      st.diagramScore++;
-      if (g) {
-        g.classList.add("done");
-        var c = g.querySelector("circle");
-        if (c) { c.style.stroke = ""; c.style.strokeWidth = ""; }
-      }
-      var item = document.querySelector('[data-diag-item="' + term + '"]');
-      if (item) {
-        item.textContent = "Маркер №" + (D.tasks.diagram.markers.indexOf(term) + 1) + " — " + term;
-        item.style.color = "#1E7A34";
-      }
-      var next = null;
-      D.tasks.diagram.markers.forEach(function (k) { if (!next && !st.diagramSolved[k]) next = k; });
-      st.diagramSelected = null;
-      if (next) diagramSelect(next);
-      else if (lbl) lbl.innerHTML = "Схема пройдена: " + st.diagramScore + " из " + D.tasks.diagram.markers.length + ".";
-      updateProgress();
-    } else {
-      if (g) { g.classList.add("wrong"); setTimeout(function () { if (g) g.classList.remove("wrong"); }, 900); }
-      if (lbl) lbl.textContent = "Неверно — попробуй ещё раз.";
+    if (!term) {
+      /* No marker picked yet: take the first marker without an answer. */
+      var first = null;
+      TD().tasks.diagram.markers.forEach(function (k) { if (!first && !st.diagramAns[k]) first = k; });
+      if (!first) { sel.value = ""; return; }
+      term = first;
+      diagramSelect(term);
     }
-  }
-  /* ---------- logbook cloze (task 6): grade all 4 gaps at once, then lock ---------- */
-  function checkLogbook() {
-    var lb = D.tasks.logbook;
-    var missing = [];
-    lb.gaps.forEach(function (g, i) {
-      var s = document.querySelector('select[data-log="' + i + '"]');
-      if (!s || !s.value) missing.push(i + 1);
-    });
-    if (missing.length) { alert("Логбук: заполни все пропуски (№" + missing.join(", ") + ")."); return; }
-    var score = 0;
-    lb.gaps.forEach(function (g, i) {
-      var s = document.querySelector('select[data-log="' + i + '"]');
-      var ok = s.value === g.answer;
-      if (ok) score++;
-      s.style.borderColor = ok ? "#1E7A34" : "#B23A25";
-      s.style.background = ok ? "#E7F0E8" : "#F7E8E4";
-      s.disabled = true;
-    });
-    st.logbookScore = score;
-    st.logbookChecked = true;
-    var msg = document.getElementById("logMsg");
-    if (msg) msg.textContent = "Логбук: " + score + " из " + lb.gaps.length + " верно.";
-    var btn = document.getElementById("logCheck");
-    if (btn) btn.disabled = true;
+    st.diagramAns[term] = sel.value;
+    var item = document.querySelector('[data-diag-item="' + term + '"]');
+    if (item) {
+      item.textContent = "Маркер №" + (TD().tasks.diagram.markers.indexOf(term) + 1) + " — " + sel.value;
+      item.style.color = "";
+    }
+    var next = null;
+    TD().tasks.diagram.markers.forEach(function (k) { if (!next && !st.diagramAns[k]) next = k; });
+    if (next) diagramSelect(next);
+    else {
+      st.diagramSelected = null;
+      var lbl = document.getElementById("diagLabel");
+      if (lbl) lbl.innerHTML = "Схема заполнена: все маркеры подписаны. Чтобы изменить ответ, нажми на маркер.";
+    }
     updateProgress();
   }
-  /* ---------- progress bar + live progress ---------- */
+  /* ---------- progress bar + live progress (8 task types) ---------- */
   function taskCounts() {
-    var c = { tf: 0, matching: 0, diagram: 0, gaps: 0, quiz: 0, logbook: 0 };
-    D.tasks.trueFalse.forEach(function (q, i) {
+    var tk = TD().tasks, att = st.att;
+    var c = { tf: 0, matching: 0, diagram: 0, gaps: 0, quiz: 0, logbook: 0, findError: 0, listen: 0 };
+    tk.trueFalse.forEach(function (q, i) {
       if (document.querySelector('input[name="tf' + i + '"]:checked')) c.tf++;
     });
-    D.tasks.matching.forEach(function (m, i) {
+    tk.matching.forEach(function (m, i) {
       var s = document.querySelector('select[data-match="' + i + '"]');
       if (s && s.value) c.matching++;
     });
-    c.diagram = st ? st.diagramScore : 0;
-    D.tasks.gaps.forEach(function (g, i) {
+    c.diagram = st ? Object.keys(st.diagramAns).length : 0;
+    tk.gaps.forEach(function (g, i) {
       var s = document.querySelector('select[data-gap="' + i + '"]');
       if (s && s.value) c.gaps++;
     });
-    D.tasks.quiz.forEach(function (q, i) {
+    tk.quiz.forEach(function (q, i) {
       if (document.querySelector('input[name="quiz' + i + '"]:checked')) c.quiz++;
     });
-    D.tasks.logbook.gaps.forEach(function (g, i) {
+    tk.logbook.gaps.forEach(function (g, i) {
       var s = document.querySelector('select[data-log="' + i + '"]');
       if (s && s.value) c.logbook++;
+    });
+    if (tk.findError) tk.findError.forEach(function (it, i) {
+      if (document.querySelector('input[name="fe' + i + '"]:checked')) c.findError++;
+    });
+    if (att) att.listen.forEach(function (item, k) {
+      if (document.querySelector('input[name="listen' + k + '"]:checked')) c.listen++;
     });
     return c;
   }
   function currentProgress() {
+    var tk = TD().tasks;
     var c = taskCounts();
     var defs = [
-      { key: "tf", name: "True or False?", n: c.tf, total: D.tasks.trueFalse.length },
-      { key: "matching", name: "Сопоставь слово и значение", n: c.matching, total: D.tasks.matching.length },
-      { key: "diagram", name: "Схема судна", n: c.diagram, total: D.tasks.diagram.markers.length },
-      { key: "gaps", name: "Заполни пропуски", n: c.gaps, total: D.tasks.gaps.length },
-      { key: "quiz", name: "Квиз — выбери ответ", n: c.quiz, total: D.tasks.quiz.length },
-      { key: "logbook", name: "Логбук — выбери слово", n: c.logbook, total: D.tasks.logbook.gaps.length }
+      { key: "tf", name: "True or False?", n: c.tf, total: tk.trueFalse.length },
+      { key: "matching", name: "Сопоставь слово и значение", n: c.matching, total: tk.matching.length },
+      { key: "diagram", name: "Схема судна", n: c.diagram, total: tk.diagram.markers.length },
+      { key: "gaps", name: "Заполни пропуски", n: c.gaps, total: tk.gaps.length },
+      { key: "quiz", name: "Квиз — выбери ответ", n: c.quiz, total: tk.quiz.length },
+      { key: "logbook", name: "Логбук — выбери слово", n: c.logbook, total: tk.logbook.gaps.length },
+      { key: "findError", name: "Найди ошибку", n: c.findError, total: tk.findError ? tk.findError.length : 3 },
+      { key: "listen", name: "Послушай и выбери", n: c.listen, total: 3 }
     ];
     var answered = 0, cur = null;
     defs.forEach(function (d, i) {
       answered += d.n;
       if (!cur && d.n < d.total) cur = { name: d.name, index: i + 1 };
     });
-    if (!cur) cur = { name: "Все задания выполнены", index: 6 };
+    if (!cur) cur = { name: "Все задания выполнены", index: 8 };
     var perTask = {};
     defs.forEach(function (d) { perTask[d.key] = d.n + "/" + d.total; });
     return {
       surname: st.surname, group: st.group, currentTask: cur,
-      answered: answered, total: D.tasks.maxScore, perTask: perTask,
+      answered: answered, total: tk.maxScore, perTask: perTask,
       startedAt: st.startedAt, updatedAt: Date.now()
     };
   }
@@ -809,62 +937,166 @@
     if (!st || !st.surname || !st.startedAt) return;
     Backend.saveProgress(st.code, p || currentProgress()).catch(function () {});
   }
-  function submitStudent() {
-    var missing = [];
-    D.tasks.trueFalse.forEach(function (q, i) {
-      if (!document.querySelector('input[name="tf' + i + '"]:checked')) missing.push("задание 1, №" + (i + 1));
-    });
-    D.tasks.matching.forEach(function (m, i) {
-      var v = document.querySelector('select[data-match="' + i + '"]').value;
-      if (!v) missing.push("задание 2, «" + m.word + "»");
-    });
-    if (st.diagramScore < D.tasks.diagram.markers.length) missing.push("задание 3 (схема)");
-    D.tasks.gaps.forEach(function (g, i) {
-      if (!document.querySelector('select[data-gap="' + i + '"]').value) missing.push("задание 4, №" + (i + 1));
-    });
-    D.tasks.quiz.forEach(function (q, i) {
-      if (!document.querySelector('input[name="quiz' + i + '"]:checked')) missing.push("задание 5, №" + (i + 1));
-    });
-    if (!st.logbookChecked) missing.push("задание 6 (логбук)");
-    if (missing.length) { alert("Не всё заполнено: " + missing.join("; ")); return; }
+  /* ---------- single final scoring: points are computed ONCE, here.
+     The submit button is always enabled; unanswered items score 0. ---------- */
+  function gradeAll() {
+    var tk = TD().tasks, att = st.att;
+    var detail = { tf: [], matching: [], diagram: [], gaps: [], quiz: [], logbook: [], findError: [], listen: [] };
     var score = 0;
-    D.tasks.trueFalse.forEach(function (q, i) {
-      var v = document.querySelector('input[name="tf' + i + '"]:checked').value === "true";
-      if (v === q.a) score++;
+    function radioVal(name) {
+      var el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : null;
+    }
+    function selVal(attr, i) {
+      var s = document.querySelector('select[' + attr + '="' + i + '"]');
+      return s ? s.value : "";
+    }
+    tk.trueFalse.forEach(function (q, i) {
+      var v = radioVal("tf" + i);
+      var ok = v !== null && (v === "true") === q.a;
+      if (ok) score++;
+      detail.tf.push({ orig: i, answered: v !== null, chosen: v === null ? null : (v === "true" ? "True" : "False"), correct: q.a ? "True" : "False", ok: ok });
     });
-    D.tasks.matching.forEach(function (m, i) {
-      if (document.querySelector('select[data-match="' + i + '"]').value === m.def) score++;
+    tk.matching.forEach(function (m, i) {
+      var v = selVal("data-match", i);
+      var ok = v === m.def;
+      if (ok) score++;
+      detail.matching.push({ orig: i, answered: !!v, chosen: v || null, correct: m.def, ok: ok });
     });
-    score += st.diagramScore;
-    D.tasks.gaps.forEach(function (g, i) {
-      if (document.querySelector('select[data-gap="' + i + '"]').value === g.answer) score++;
+    tk.diagram.markers.forEach(function (k) {
+      var v = st.diagramAns[k] || null;
+      var ok = v === k;
+      if (ok) score++;
+      detail.diagram.push({ orig: k, answered: v !== null, chosen: v, correct: k, ok: ok });
     });
-    D.tasks.quiz.forEach(function (q, i) {
-      if (parseInt(document.querySelector('input[name="quiz' + i + '"]:checked').value, 10) === q.answer) score++;
+    tk.gaps.forEach(function (g, i) {
+      var v = selVal("data-gap", i);
+      var ok = v === g.answer;
+      if (ok) score++;
+      detail.gaps.push({ orig: i, answered: !!v, chosen: v || null, correct: g.answer, ok: ok });
     });
-    score += st.logbookScore;
-    var max = D.tasks.maxScore;
-    var pct = Math.round(score / max * 100);
-    var grade = gradeOf(pct);
-    var result = { surname: st.surname, group: st.group, score: score, max: max, pct: pct, grade: grade };
+    tk.quiz.forEach(function (q, i) {
+      var v = radioVal("quiz" + i);
+      var ok = v !== null && parseInt(v, 10) === q.answer;
+      if (ok) score++;
+      detail.quiz.push({ orig: i, answered: v !== null, chosen: v === null ? null : q.options[parseInt(v, 10)], correct: q.options[q.answer], ok: ok });
+    });
+    tk.logbook.gaps.forEach(function (g, i) {
+      var v = selVal("data-log", i);
+      var ok = v === g.answer;
+      if (ok) score++;
+      detail.logbook.push({ orig: i, answered: !!v, chosen: v || null, correct: g.answer, ok: ok });
+    });
+    if (tk.findError) tk.findError.forEach(function (it, i) {
+      var v = radioVal("fe" + i);
+      var ok = v !== null && parseInt(v, 10) === it.answer;
+      if (ok) score++;
+      detail.findError.push({ orig: i, answered: v !== null, chosen: v === null ? null : it.options[parseInt(v, 10)], correct: it.options[it.answer], wrong: it.wrong, ok: ok });
+    });
+    if (att) att.listen.forEach(function (item, k) {
+      var v = radioVal("listen" + k);
+      var word = TD().vocab[item.wordIdx].en;
+      var ok = v !== null && parseInt(v, 10) === item.wordIdx;
+      if (ok) score++;
+      detail.listen.push({ orig: k, answered: v !== null, chosen: v === null ? null : TD().vocab[parseInt(v, 10)].en, correct: word, ok: ok });
+    });
+    return { score: score, detail: detail };
+  }
+  function submitStudent() {
+    /* Always submittable, even with zero answers. No completeness gate. */
+    st.submitted = true;
     var btn = document.getElementById("stSubmit");
     btn.disabled = true; btn.textContent = "Отправка…";
+    document.querySelectorAll("#studentBox input, #studentBox select").forEach(function (el) { el.disabled = true; });
+    var g = gradeAll();
+    st.lastDetail = g.detail;
+    var max = TD().tasks.maxScore;
+    var pct = Math.round(g.score / max * 100);
+    var grade = gradeOf(pct);
+    var result = { surname: st.surname, group: st.group, score: g.score, max: max, pct: pct, grade: grade };
     Backend.submitResult(st.code, result).then(function () {
       showStudentResult(result);
     }).catch(function (e) {
+      st.submitted = false;
+      document.querySelectorAll("#studentBox input, #studentBox select").forEach(function (el) { el.disabled = false; });
       btn.disabled = false; btn.textContent = "Отправить результат";
       alert("Не удалось отправить результат: " + e.message);
     });
   }
   function showStudentResult(r) {
     var box = document.getElementById("studentBox");
-    box.innerHTML = '<div class="card"><h2>Результат отправлен</h2>' +
+    var res = document.createElement("div");
+    res.className = "card";
+    res.innerHTML = '<h2>Результат отправлен</h2>' +
       '<p>' + esc(r.surname) + ', ' + esc(r.group) + '</p>' +
       '<p class="result-big">' + r.score + ' / ' + r.max + ' — ' + r.pct + '%</p>' +
       '<p>Оценка: <b class="grade' + r.grade + '" style="font-size:1.4rem">' + r.grade + '</b></p>' +
-      '<p class="muted">Преподаватель видит этот результат в таблице оценок на уроке.</p></div>';
+      '<p class="muted">Преподаватель видит этот результат в таблице оценок на уроке. Ниже — проверка каждого задания: зелёным отмечено верное, красным — неверное или пропущенное, рядом показан правильный ответ.</p>';
+    box.insertBefore(res, box.firstChild);
+    annotateFeedback(st.lastDetail);
+    window.scrollTo(0, 0);
   }
-
+  /* ---------- per-item feedback after submit (all 36 items) ---------- */
+  function fbNote(row, d) {
+    if (!row) return;
+    row.style.background = d.ok ? "#E7F0E8" : "#F7E8E4";
+    row.style.borderLeft = "3px solid " + (d.ok ? "#1E7A34" : "#B23A25");
+    row.style.paddingLeft = "8px";
+    var s = document.createElement("span");
+    s.className = "fb-note";
+    s.style.display = "block";
+    s.style.marginTop = "6px";
+    s.style.color = d.ok ? "#1E7A34" : "#B23A25";
+    s.style.fontWeight = "bold";
+    if (d.ok) s.textContent = "✓ Верно";
+    else if (!d.answered) s.textContent = "✗ Без ответа. Правильный ответ: " + d.correct;
+    else s.textContent = "✗ Неверно (твой ответ: " + d.chosen + "). Правильный ответ: " + d.correct;
+    row.appendChild(s);
+  }
+  function annotateFeedback(detail) {
+    if (!detail) return;
+    detail.tf.forEach(function (d) { fbNote(document.querySelector('[data-tf-row="' + d.orig + '"]'), d); });
+    detail.matching.forEach(function (d) { fbNote(document.querySelector('[data-match-row="' + d.orig + '"]'), d); });
+    detail.gaps.forEach(function (d) { fbNote(document.querySelector('[data-gap-row="' + d.orig + '"]'), d); });
+    detail.quiz.forEach(function (d) { fbNote(document.querySelector('[data-quiz-row="' + d.orig + '"]'), d); });
+    detail.findError.forEach(function (d) { fbNote(document.querySelector('[data-fe-row="' + d.orig + '"]'), d); });
+    detail.listen.forEach(function (d) { fbNote(document.querySelector('[data-listen-row="' + d.orig + '"]'), d); });
+    detail.diagram.forEach(function (d) {
+      var item = document.querySelector('[data-diag-item="' + d.orig + '"]');
+      if (!item) return;
+      item.style.color = d.ok ? "#1E7A34" : "#B23A25";
+      item.style.fontWeight = "bold";
+      if (d.ok) item.textContent = item.textContent + " ✓";
+      else if (!d.answered) item.textContent = item.textContent + " ✗ Без ответа. Правильный ответ: " + d.correct;
+      else item.textContent = item.textContent + " ✗ Неверно. Правильный ответ: " + d.correct;
+    });
+    /* Logbook gaps share one text block: colour each select, then append a
+       summary note under the logbook text. */
+    var notes = [];
+    detail.logbook.forEach(function (d) {
+      var s = document.querySelector('select[data-log="' + d.orig + '"]');
+      if (s) {
+        s.style.borderColor = d.ok ? "#1E7A34" : "#B23A25";
+        s.style.background = d.ok ? "#E7F0E8" : "#F7E8E4";
+      }
+      if (!d.ok) notes.push("Пропуск №" + (d.orig + 1) + ": " + (!d.answered ? "без ответа" : "твой ответ «" + d.chosen + "»") + " — правильно «" + d.correct + "»");
+    });
+    var lb = document.getElementById("logText");
+    if (lb) {
+      var p = document.createElement("p");
+      p.className = "fb-note";
+      p.style.marginTop = "12px";
+      if (!notes.length) {
+        p.textContent = "✓ Логбук: все 4 пропуска верны.";
+        p.style.color = "#1E7A34";
+      } else {
+        p.textContent = "✗ Логбук: " + notes.join("; ");
+        p.style.color = "#B23A25";
+      }
+      p.style.fontWeight = "bold";
+      lb.parentNode.appendChild(p);
+    }
+  }
   /* ---------- router ---------- */
   function route() {
     var h = location.hash || "#/";

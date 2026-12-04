@@ -61,10 +61,10 @@ window.ME_DATA = {
     "Who is in command of the ship?",
     "Why must all three departments work together?"
   ],
-  /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2.
-     Split: True/False 6, Matching 6, Diagram 6, Fill-the-gaps 4, Quiz 4, Logbook cloze 4. */
+  /* Interactive tasks: 36 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2.
+     Split: True/False 6, Matching 6, Diagram 6, Fill-the-gaps 4, Quiz 4, Logbook cloze 4, Find-the-mistake 3, Listen-and-choose 3. */
   tasks: {
-    maxScore: 30,
+    maxScore: 36,
     trueFalse: [
       { s: "About 80% of all international cargo is carried by sea.", a: true },
       { s: "Bulk carriers transport unpackaged cargo such as grain and coal.", a: true },
@@ -107,7 +107,12 @@ window.ME_DATA = {
         { options: ["forecastle", "bridge", "engine room"], answer: "forecastle" },
         { options: ["manoeuvring", "loading", "docking"], answer: "manoeuvring" }
       ]
-    }
+    },
+    findError: [
+      { text: "The raised deck at the bow is called the stern, and the crew prepares the anchors there.", wrong: "stern", options: ["bridge", "forecastle", "engine room"], answer: 1 },
+      { text: "The tanker carries its cargo in steel boxes stacked on deck.", wrong: "tanker", options: ["bulk carrier", "container ship", "icebreaker"], answer: 1 },
+      { text: "The Chief Engineer is the head of the Deck Department and assists the Master with navigation.", wrong: "Engineer", options: ["Cook", "Bosun", "Officer"], answer: 2 }
+    ]
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
