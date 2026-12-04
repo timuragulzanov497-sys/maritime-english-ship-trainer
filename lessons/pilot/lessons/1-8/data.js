@@ -80,8 +80,9 @@ window.ME_DATA = {
       { word: "remuneration", def: "the money paid for work, including salary and allowances" }
     ],
     diagram: {
-      markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
-      options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
+      title: "Путь к работе на судне",
+      markers: ["vacancy", "CV", "interview", "contract", "probation", "promotion"],
+      options: ["vacancy", "CV", "interview", "contract", "probation", "promotion", "salary", "certificate"]
     },
     gaps: [
       { parts: ["To apply for a job, a candidate submits a ", " listing education, sea service and certificates."], options: ["CV", "contract", "vacancy"], answer: "CV" },
@@ -96,13 +97,13 @@ window.ME_DATA = {
       { q: "Why is remuneration at sea usually higher than ashore?", options: ["Because the work is demanding and the crew spends months away from home", "Because the voyages are short", "Because seafarers do not pay taxes", "Because the salary is paid during leave"], answer: 0 }
     ],
     logbook: {
-      heading: "08:00 UTC — DECK LOGBOOK ENTRY (M/V ATLANTIC STAR)",
-      parts: ["New crew members embarked at 07:30. Their seamen's books and certificates of competency were checked by the master and found in order. The bosun mustered the newcomers on the ", "{0}", " and showed them their cabins and muster stations. The master signed the ", "{1}", " with the shipping company, and the crew were entered in the ship's articles. Before departure, the chief officer reminded all hands that orders must be obeyed promptly and that, in an emergency, the general alarm is ", "{2}", ". The vessel is expected to sail at 10:00, once the pilot has ", "{3}", " on board."],
+      heading: "08:00 UTC — CREWING OFFICE RECORD (M/V ATLANTIC STAR)",
+      parts: ["Candidate Ivan Petrov submitted a ", "{0}", " listing his education, sea service and certificates. The crewing officer invited him to an ", "{1}", " with the employer. After the interview, the company offered a contract stating the rank, voyage and ", "{2}", ". The first months on board will be ", "{3}", ", during which the officers will assess his work."],
       gaps: [
-        { options: ["main deck", "funnel", "galley"], answer: "main deck" },
-        { options: ["crew agreement", "seaman's book", "muster list"], answer: "crew agreement" },
-        { options: ["seven short blasts and one long blast", "three short blasts", "one long blast"], answer: "seven short blasts and one long blast" },
-        { options: ["embarked", "disembarked", "signed off"], answer: "embarked" }
+        { options: ["CV", "contract", "vacancy"], answer: "CV" },
+        { options: ["interview", "probation", "promotion"], answer: "interview" },
+        { options: ["remuneration", "watchkeeping", "gangway"], answer: "remuneration" },
+        { options: ["probation", "sea service", "interview"], answer: "probation" }
       ]
     }
   },
