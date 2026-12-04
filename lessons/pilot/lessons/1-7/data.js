@@ -59,9 +59,10 @@ window.ME_DATA = {
     "What does the Chief Officer show visitors on the tour?",
     "What is written in the logbook after a visit?"
   ],
-  /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2. */
+  /* Interactive tasks: 36 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2.
+     Split: True/False 6, Matching 6, Diagram 6, Fill-the-gaps 4, Quiz 4, Logbook cloze 4, Find-the-mistake 3, Listen-and-choose 3. */
   tasks: {
-    maxScore: 30,
+    maxScore: 36,
     trueFalse: [
       { s: "The Master is in command of the whole ship.", a: true },
       { s: "The Deck Department is headed by the Chief Engineer.", a: false },
@@ -104,7 +105,12 @@ window.ME_DATA = {
         { options: ["gangway", "forecastle", "funnel"], answer: "gangway" },
         { options: ["without incident", "without permission", "without delay"], answer: "without incident" }
       ]
-    }
+    },
+    findError: [
+      { text: "The cook prepares the meals in the messroom and the steward serves them to the crew.", wrong: "messroom", options: ["galley", "cabin", "bridge"], answer: 0 },
+      { text: "The Engine Department is headed by the Chief Officer, whose engineers stand watch in the engine room.", wrong: "Officer", options: ["Cook", "Engineer", "Bosun"], answer: 1 },
+      { text: "Before the tour begins, every visitor must attend a watch and put on a safety helmet and a lifejacket.", wrong: "watch", options: ["gangway", "logbook", "safety briefing"], answer: 2 }
+    ]
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
