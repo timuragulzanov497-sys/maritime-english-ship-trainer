@@ -60,9 +60,10 @@ window.ME_DATA = {
     "What documents must a seafarer hold before signing a contract?",
     "Why is remuneration at sea usually higher than ashore?"
   ],
-  /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2. */
+  /* Interactive tasks: 36 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2.
+     Split: True/False 6, Matching 6, Diagram 6, Fill-the-gaps 4, Quiz 4, Logbook cloze 4, Find-the-mistake 3, Listen-and-choose 3. */
   tasks: {
-    maxScore: 30,
+    maxScore: 36,
     trueFalse: [
       { s: "The labour market for seafarers is highly competitive.", a: true },
       { s: "A crewing company is an intermediary between the shipowner and the crew.", a: true },
@@ -105,7 +106,12 @@ window.ME_DATA = {
         { options: ["remuneration", "watchkeeping", "gangway"], answer: "remuneration" },
         { options: ["probation", "sea service", "interview"], answer: "probation" }
       ]
-    }
+    },
+    findError: [
+      { text: "To apply for a job, a candidate submits a contract listing education, sea service and certificates.", wrong: "contract", options: ["vacancy", "CV", "salary"], answer: 1 },
+      { text: "The contract states the ship, the rank, the duration of the voyage and the salary, and must be read carefully before signing.", wrong: "salary", options: ["remuneration", "probation", "interview"], answer: 0 },
+      { text: "Shipping companies choose to recruit only seafarers whose employer is in order.", wrong: "employer", options: ["salary", "interview", "documents"], answer: 2 }
+    ]
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
