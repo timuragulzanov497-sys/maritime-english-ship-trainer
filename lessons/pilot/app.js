@@ -295,6 +295,9 @@
     var pts = cfg.pts;
     var keys = interactive ? (markers || Object.keys(pts)) : Object.keys(pts);
     var dots = "";
+    /* v8: bigger tap targets in the student task view only — interactive
+       markers r=14, static slide diagram keeps r=11. */
+    var markR = interactive ? 14 : 11;
     var links = (cfg.links || []).map(function (pair) {
       var a = pts[pair[0]], b = pts[pair[1]];
       return '<path d="M' + a[0] + ' ' + a[1] + ' L' + b[0] + ' ' + b[1] + '" stroke="#B23A25" stroke-width="2" stroke-dasharray="5 7" fill="none"></path>';
@@ -302,10 +305,10 @@
     keys.forEach(function (k, i) {
       if (!pts[k]) return;
       if (interactive) {
-        dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="11"></circle>' +
+        dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="' + markR + '"></circle>' +
           '<text x="' + pts[k][0] + '" y="' + (pts[k][1] + 5) + '" text-anchor="middle" style="fill:#F6F4EE">' + (i + 1) + '</text></g>';
       } else {
-        dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="11"></circle>' +
+        dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="' + markR + '"></circle>' +
           '<text x="' + pts[k][0] + '" y="' + (pts[k][1] + 38) + '" text-anchor="middle">' + esc(k) + '</text></g>';
       }
     });
@@ -808,9 +811,11 @@
     });
     box.querySelectorAll('input[type="radio"], select').forEach(function (el) {
       el.addEventListener("change", updateProgress);
+      if (el.tagName === "SELECT") el.addEventListener("change", refreshUsedMarks);
     });
     document.getElementById("stSubmit").onclick = submitStudent;
     updateProgress();
+    refreshUsedMarks();
   }
 
   /* ---------- diagram (task 3): pick a numbered marker, pick its term.
@@ -863,7 +868,52 @@
       var lbl = document.getElementById("diagLabel");
       if (lbl) lbl.innerHTML = "Схема заполнена: все маркеры подписаны. Чтобы изменить ответ, нажми на маркер.";
     }
+    refreshUsedMarks();
     updateProgress();
+  }
+  /* ---------- v8: mark options already used in another select of the
+     same task block with " ✓" (visible label only). The option VALUE is
+     never changed — scoring reads values — so on first pass every option
+     gets its value pinned to its original label: options without a value
+     attribute take their value from the label, and appending " ✓" to the
+     label would otherwise corrupt the value. Matching rows share the
+     definition pool; gaps/logbook selects share values across gaps the
+     same way. Diagram has ONE shared select, so the used set there is
+     the answers already given to OTHER markers (the current marker's own
+     answer is not marked). Used options are NOT disabled — picking one
+     is still allowed, it simply scores wrong for one of the items.
+     Marking is by option value, so it survives the v7 shuffle. ---------- */
+  function refreshUsedMarks() {
+    var box = document.getElementById("studentBox");
+    if (!box || !st) return;
+    box.querySelectorAll(".task").forEach(function (task) {
+      var sels = task.querySelectorAll("select");
+      if (!sels.length) return;
+      var chosen = [];
+      sels.forEach(function (s) { chosen.push(s.value || ""); });
+      sels.forEach(function (s, si) {
+        var used = {};
+        chosen.forEach(function (v, sj) { if (sj !== si && v) used[v] = true; });
+        if (s.id === "diagTerm" && st.diagramAns) {
+          Object.keys(st.diagramAns).forEach(function (k) {
+            if (k !== st.diagramSelected) used[st.diagramAns[k]] = true;
+          });
+        }
+        s.querySelectorAll("option").forEach(function (o) {
+          if (o.dataset.orig === undefined) {
+            o.dataset.orig = o.text;
+            if (!o.hasAttribute("value")) o.setAttribute("value", o.text);
+          }
+          if (o.value && used[o.value]) {
+            o.text = o.dataset.orig + " ✓";
+            o.classList.add("used-opt");
+          } else {
+            o.text = o.dataset.orig;
+            o.classList.remove("used-opt");
+          }
+        });
+      });
+    });
   }
   /* ---------- progress bar + live progress (8 task types) ---------- */
   function taskCounts() {
