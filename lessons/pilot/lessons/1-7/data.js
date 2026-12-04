@@ -79,8 +79,9 @@ window.ME_DATA = {
       { word: "logbook", def: "the book in which the officer records events on the ship" }
     ],
     diagram: {
-      markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
-      options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
+      title: "Маршрут посещения судна",
+      markers: ["permission", "gangway", "safety briefing", "bridge", "engine room", "logbook"],
+      options: ["permission", "gangway", "safety briefing", "bridge", "engine room", "logbook", "cabin", "messroom"]
     },
     gaps: [
       { parts: ["Every crew member holds a ", ", and each rank has its duties, from the Master, who commands the ship, to the youngest cadet."], options: ["rank", "cabin", "watch"], answer: "rank" },
