@@ -234,7 +234,7 @@
       '<div class="photo-row">' + ph.s2.map(photoFigure).join("") + '</div></div>';
     if (n === 3) return '<div class="slide-head"><div class="kicker">Vocabulary • Слова урока</div><h3>' + esc(D.slideTitles.s3) + '</h3></div>' +
       '<div class="slide-body">' + vocabRows(6, 16) +
-      '<h3 style="margin-top:14px">Схема судна — Ship diagram</h3>' + shipSVG(false) +
+      '<h3 style="margin-top:14px">' + esc((D.tasks.diagram && D.tasks.diagram.title) || "Ключевые понятия") + '</h3>' + topicSVG(false) +
       '<div class="photo-row">' + ph.s3.map(photoFigure).join("") + '</div></div>';
     if (n === 4) return textSlide(4, "Текст, часть 1 — " + D.slideTitles.s4, [0, 1], ph.s4);
     if (n === 5) return textSlide(5, "Текст, часть 2 — " + D.slideTitles.s5, [2, 3], ph.s5);
@@ -269,34 +269,39 @@
     html += '<div class="photo-row">' + photos.map(photoFigure).join("") + '</div></div>';
     return html;
   }
-  function shipSVG(interactive, markers) {
-    /* Simple side-view ship diagram. Points (viewBox 760x300):
-       bow 690,150 · stern 70,150 · hull 380,200 · deck 380,120 · propeller 640,245 · bridge 545,55 · funnel 470,75 · anchor 120,240 */
-    var pts = { bow: [690, 150], stern: [70, 150], hull: [380, 200], deck: [380, 120], propeller: [640, 245], bridge: [545, 55], funnel: [470, 75], anchor: [120, 240] };
-    /* Label positions, one per point: labels sit on the light background,
-       never on the navy hull / bridge / funnel shapes and never past the
-       right edge of the viewBox. [x, y, text-anchor] */
-    var lbl = { bow: [706, 155, "start"], stern: [70, 122, "middle"], hull: [380, 248, "middle"], deck: [396, 125, "start"], propeller: [624, 250, "end"], bridge: [545, 38, "middle"], funnel: [470, 58, "middle"], anchor: [136, 245, "start"] };
-    /* Interactive (task 3): only the given markers, numbered 1..N, the number
-       inside the circle. Static (slide 3): all 8 points with term labels. */
+  function topicSVG(interactive, markers) {
+    var ship = { bow: [690, 150], stern: [70, 150], hull: [380, 200], deck: [380, 120], propeller: [640, 245], bridge: [545, 55], funnel: [470, 75], anchor: [120, 240] };
+    var configs = {
+      "crew-visit": { pts: { permission: [120, 85], gangway: [360, 85], "safety briefing": [640, 85], bridge: [120, 215], "engine room": [380, 215], logbook: [640, 215] }, links: [["permission", "gangway"], ["gangway", "safety briefing"], ["safety briefing", "bridge"], ["bridge", "engine room"], ["engine room", "logbook"]] },
+      "job-market": { pts: { vacancy: [120, 85], CV: [360, 85], interview: [640, 85], contract: [120, 215], probation: [380, 215], promotion: [640, 215] }, links: [["vacancy", "CV"], ["CV", "interview"], ["interview", "contract"], ["contract", "probation"], ["probation", "promotion"]] },
+      "sea-practice": { pts: { "training record book": [120, 85], mentor: [360, 85], "bridge team": [640, 85], chart: [120, 215], mooring: [380, 215], "muster station": [640, 215] }, links: [["training record book", "mentor"], ["mentor", "bridge team"], ["bridge team", "chart"], ["chart", "mooring"], ["mooring", "muster station"]] }
+    };
+    var cfg = configs[D.topic.id] || { pts: ship, links: [] };
+    var pts = cfg.pts;
     var keys = interactive ? (markers || Object.keys(pts)) : Object.keys(pts);
     var dots = "";
+    var links = (cfg.links || []).map(function (pair) {
+      var a = pts[pair[0]], b = pts[pair[1]];
+      return '<path d="M' + a[0] + ' ' + a[1] + ' L' + b[0] + ' ' + b[1] + '" stroke="#B23A25" stroke-width="2" stroke-dasharray="5 7" fill="none"></path>';
+    }).join("");
     keys.forEach(function (k, i) {
+      if (!pts[k]) return;
       if (interactive) {
         dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="11"></circle>' +
           '<text x="' + pts[k][0] + '" y="' + (pts[k][1] + 5) + '" text-anchor="middle" style="fill:#F6F4EE">' + (i + 1) + '</text></g>';
       } else {
         dots += '<g class="hot" data-term="' + k + '"><circle cx="' + pts[k][0] + '" cy="' + pts[k][1] + '" r="11"></circle>' +
-          '<text x="' + lbl[k][0] + '" y="' + lbl[k][1] + '" text-anchor="' + lbl[k][2] + '">' + k + '</text></g>';
+          '<text x="' + pts[k][0] + '" y="' + (pts[k][1] + 38) + '" text-anchor="middle">' + esc(k) + '</text></g>';
       }
     });
-    return '<svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="Ship diagram">' +
+    if (!cfg.links.length) {
+      links = '<path d="M60 130 L640 130 L690 175 L640 225 L80 225 Z" fill="#0F2340"></path>' +
+        '<rect x="520" y="55" width="70" height="75" fill="#0F2340"></rect><rect x="450" y="85" width="45" height="45" fill="#B23A25"></rect>' +
+        '<circle cx="640" cy="245" r="14" fill="#0F2340"></circle><path d="M120 225 L120 255 M105 240 L135 240" stroke="#0F2340" stroke-width="5" fill="none"></path>';
+    }
+    return '<svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="' + esc((D.tasks.diagram && D.tasks.diagram.title) || "Lesson diagram") + '">' +
       '<rect x="10" y="10" width="740" height="280" fill="#EAE6DB" stroke="#D8D2C2" rx="4"></rect>' +
-      '<path d="M60 130 L640 130 L690 175 L640 225 L80 225 Z" fill="#0F2340"></path>' +
-      '<rect x="520" y="55" width="70" height="75" fill="#0F2340"></rect>' +
-      '<rect x="450" y="85" width="45" height="45" fill="#B23A25"></rect>' +
-      '<circle cx="640" cy="245" r="14" fill="#0F2340"></circle>' +
-      '<path d="M120 225 L120 255 M105 240 L135 240" stroke="#0F2340" stroke-width="5" fill="none"></path>' +
+      links +
       dots + '</svg>';
   }
 
@@ -505,11 +510,11 @@
     box.innerHTML = '<p class="muted">Загрузка…</p>';
     Backend.listResults(curSession).then(function (rows) {
       if (!rows.length) { box.innerHTML = '<p class="muted">Оценок пока нет.</p>'; return; }
-      rows.sort(function (a, b) { return (a.submittedAt || "").localeCompare(b.submittedAt || ""); });
-      box.innerHTML = '<table class="grades"><tr><th>Фамилия</th><th>Группа</th><th>Баллы</th><th>%</th><th>Оценка</th><th>Сдано</th></tr>' +
+      rows.sort(function (a, b) { return String(a.surname).localeCompare(String(b.surname)); });
+      box.innerHTML = '<table class="grades"><tr><th>Фамилия</th><th>Группа</th><th>Баллы</th><th>%</th><th>Оценка</th></tr>' +
         rows.map(function (r) {
           return '<tr><td>' + esc(r.surname) + '</td><td>' + esc(r.group) + '</td><td>' + r.score + ' / ' + r.max + '</td><td>' + r.pct + '%</td>' +
-            '<td class="grade' + r.grade + '">' + r.grade + '</td><td>' + esc((r.submittedAt || "").slice(0, 19).replace("T", " ")) + '</td></tr>';
+            '<td class="grade' + r.grade + '">' + r.grade + '</td></tr>';
         }).join("") + '</table><p class="muted">Всего сдавших: ' + rows.length + ' • Режим: ' + Backend.mode() + '</p>';
     }).catch(function (e) {
       box.innerHTML = '<p class="demo-note">Не удалось загрузить оценки: ' + esc(e.message) + '</p>';
@@ -519,12 +524,6 @@
   /* ---------- teacher live progress ---------- */
   var progressTimer = null;
   function stopProgressTimer() { if (progressTimer) { clearInterval(progressTimer); progressTimer = null; } }
-  function fmtElapsed(ms) {
-    var s = Math.max(0, Math.floor(ms / 1000));
-    var m = Math.floor(s / 60);
-    var ss = s % 60;
-    return (m < 10 ? "0" + m : m) + ":" + (ss < 10 ? "0" + ss : ss);
-  }
   var PROG_TICKS = [["tf", "True/False"], ["matching", "Сопоставление"], ["diagram", "Схема"], ["gaps", "Пропуски"], ["quiz", "Квиз"], ["logbook", "Логбук"]];
   function loadProgress() {
     if (!curSession) return;
@@ -539,11 +538,9 @@
       if (!prog.length) { box2.innerHTML = head + '<p class="muted">Пока никто не начал задания.</p>'; return; }
       var doneByKey = {};
       grades.forEach(function (r) { doneByKey[r.surname + "|" + r.group] = r; });
-      var now = Date.now();
       prog.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
       box2.innerHTML = head + prog.map(function (p) {
         var done = doneByKey[p.surname + "|" + p.group];
-        var elapsed = fmtElapsed(((done ? (p.updatedAt || now) : now)) - (p.startedAt || now));
         var pct = p.total ? Math.round(p.answered / p.total * 100) : 0;
         var ticks = PROG_TICKS.map(function (t) {
           return t[1] + " " + ((p.perTask && p.perTask[t[0]]) || "0");
@@ -553,7 +550,7 @@
           '<b>' + esc(p.surname) + '</b> · ' + esc(p.group) +
           (cur ? ' — ' + cur : "") +
           (done ? ' · <b class="grade' + done.grade + '">сдано: ' + done.score + '/' + done.max + ', оценка ' + done.grade + '</b>' : ' · <span class="muted">в работе</span>') +
-          '<br><span class="muted">' + p.answered + ' / ' + p.total + ' · время: ' + elapsed + '</span>' +
+          '<br><span class="muted">' + p.answered + ' / ' + p.total + '</span>' +
           '<div class="progress" style="margin:8px 0"><div style="width:' + pct + '%"></div></div>' +
           '<p class="muted" style="margin:0">' + esc(ticks) + '</p></div>';
       }).join("");
@@ -648,8 +645,8 @@
       '<p class="muted" id="taskProgLabel">0 из ' + D.tasks.maxScore + '</p>' +
       '<div class="task"><h3>1. True or False? — 6 баллов</h3>' + tf + '</div>' +
       '<div class="task"><h3>2. Сопоставь слово и значение — 6 баллов</h3>' + match + '</div>' +
-      '<div class="task"><h3>3. Схема судна — 6 баллов</h3>' +
-      '<div id="diagBox">' + shipSVG(true, diag.markers) + '</div>' +
+      '<div class="task"><h3>3. ' + esc(diag.title || "Ключевые понятия") + ' — 6 баллов</h3>' +
+      '<div id="diagBox">' + topicSVG(true, diag.markers) + '</div>' +
       '<p id="diagLabel"><b>Выбери маркер на схеме.</b></p>' +
       '<p><select id="diagTerm"><option value="">— выбери слово —</option>' +
       diag.options.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select> ' +

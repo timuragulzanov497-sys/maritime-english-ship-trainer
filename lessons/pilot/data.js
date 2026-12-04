@@ -82,6 +82,7 @@ window.ME_DATA = {
       { word: "engine room", def: "the compartment that houses the main engine" }
     ],
     diagram: {
+      title: "Схема судна",
       markers: ["bow", "stern", "hull", "deck", "propeller", "bridge"],
       options: ["bow", "stern", "hull", "deck", "propeller", "bridge", "funnel", "anchor"]
     },
