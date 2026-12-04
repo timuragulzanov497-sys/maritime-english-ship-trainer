@@ -59,9 +59,10 @@ window.ME_DATA = {
     "What happens during a fire drill?",
     "Why is the logbook signed by the officer of the watch?"
   ],
-  /* Interactive tasks: 30 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2. */
+  /* Interactive tasks: 36 points total. Grade: 90–100% = 5, 75–89% = 4, 60–74% = 3, <60% = 2.
+     Split: True/False 6, Matching 6, Diagram 6, Fill-the-gaps 4, Quiz 4, Logbook cloze 4, Find-the-mistake 3, Listen-and-choose 3. */
   tasks: {
-    maxScore: 30,
+    maxScore: 36,
     trueFalse: [
       { s: "Sea practice is the first real voyage of a cadet, when classroom theory is tested at sea.", a: true },
       { s: "The mentor is an experienced officer responsible for the cadet's progress.", a: true },
@@ -104,7 +105,12 @@ window.ME_DATA = {
         { options: ["chart", "diary", "funnel"], answer: "chart" },
         { options: ["logbook", "menu", "radar"], answer: "logbook" }
       ]
-    }
+    },
+    findError: [
+      { text: "On the bridge, the cadet takes bearings, plots the position on the logbook, and reports contacts to the officer.", wrong: "logbook", options: ["mentor", "chart", "muster station"], answer: 1 },
+      { text: "Before the voyage, every cadet is issued a training record book, in which each task is signed by the officer of the watch.", wrong: "officer of the watch", options: ["mentor", "bosun", "cadet"], answer: 0 },
+      { text: "Cadets also take part in watchkeeping operations, among the most demanding duties on deck.", wrong: "watchkeeping", options: ["seasickness", "chart", "mooring"], answer: 2 }
+    ]
   },
   /* Site photos: [file, caption] per slot. Same photos as the presentation. */
   photos: {
