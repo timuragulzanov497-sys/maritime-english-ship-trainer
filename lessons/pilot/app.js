@@ -1,4 +1,4 @@
-/* Maritime English — teacher site (4 lessons: 1.6, 1.7, 1.8, 2.1).
+/* Maritime English — teacher site (33 lessons: 1.1–3.19).
    Backend: Cloudflare Worker + KV when ME_API_BASE is set (see worker/README.md).
    Without it the site runs in clearly labelled DEMO mode: sessions and results
    live only in this browser (localStorage) and are NOT shared with other devices.
@@ -9,6 +9,21 @@
 
   /* ---------- lesson registry ---------- */
   var LESSONS = [
+    { id: "education", code: "1.1", titleEn: "Education", titleRu: "Образование",
+      base: "lessons/1-1/", dataPath: "lessons/1-1/data.js",
+      pdf: "Education_Tema_1-1.pdf", pptx: "Education_Tema_1-1.pptx" },
+    { id: "russia-cities", code: "1.2", titleEn: "Russia. Cities", titleRu: "Российская Федерация. Города",
+      base: "lessons/1-2/", dataPath: "lessons/1-2/data.js",
+      pdf: "Russia_Cities_Tema_1-2.pdf", pptx: "Russia_Cities_Tema_1-2.pptx" },
+    { id: "uk-usa", code: "1.3", titleEn: "English-Speaking Countries: the UK and the USA", titleRu: "Страны изучаемого языка: Великобритания, США",
+      base: "lessons/1-3/", dataPath: "lessons/1-3/data.js",
+      pdf: "English_Speaking_Countries_UK_and_USA_Tema_1-3.pdf", pptx: "English_Speaking_Countries_UK_and_USA_Tema_1-3.pptx" },
+    { id: "business-communication", code: "1.4", titleEn: "Business Communication Basics", titleRu: "Основы делового общения",
+      base: "lessons/1-4/", dataPath: "lessons/1-4/data.js",
+      pdf: "Business_Communication_Basics_Tema_1-4.pdf", pptx: "Business_Communication_Basics_Tema_1-4.pptx" },
+    { id: "voyage-emergency", code: "1.5", titleEn: "Voyage. Emergency at Sea", titleRu: "Рейс. Случай в море",
+      base: "lessons/1-5/", dataPath: "lessons/1-5/data.js",
+      pdf: "Voyage_Emergency_at_Sea_Tema_1-5.pdf", pptx: "Voyage_Emergency_at_Sea_Tema_1-5.pptx" },
     { id: "water-transport", code: "1.6", titleEn: "Water Transport and Ships", titleRu: "Водный транспорт и суда",
       base: "", dataPath: "data.js",
       pdf: "Water_Transport_and_Ships_Tema_1-6.pdf", pptx: "Water_Transport_and_Ships_Tema_1-6.pptx" },
@@ -20,7 +35,79 @@
       pdf: "Labour_Market_and_Employment_Tema_1-8.pdf", pptx: "Labour_Market_and_Employment_Tema_1-8.pptx" },
     { id: "sea-practice", code: "2.1", titleEn: "Sea Practice", titleRu: "Плавательная практика",
       base: "lessons/2-1/", dataPath: "lessons/2-1/data.js",
-      pdf: "Sea_Practice_Tema_2-1.pdf", pptx: "Sea_Practice_Tema_2-1.pptx" }
+      pdf: "Sea_Practice_Tema_2-1.pdf", pptx: "Sea_Practice_Tema_2-1.pptx" },
+    { id: "duties", code: "2.2", titleEn: "Duties of the Navigator and the Engineer", titleRu: "Должностные обязанности судоводителя и судомеханика",
+      base: "lessons/2-2/", dataPath: "lessons/2-2/data.js",
+      pdf: "Duties_of_the_Navigator_and_the_Engineer_Tema_2-2.pdf", pptx: "Duties_of_the_Navigator_and_the_Engineer_Tema_2-2.pptx" },
+    { id: "self-development", code: "2.3", titleEn: "Professional Self-Development", titleRu: "Саморазвитие в профессии",
+      base: "lessons/2-3/", dataPath: "lessons/2-3/data.js",
+      pdf: "Professional_Self-Development_Tema_2-3.pdf", pptx: "Professional_Self-Development_Tema_2-3.pptx" },
+    { id: "helm-orders", code: "2.4", titleEn: "Helm and Engine Orders", titleRu: "Команды на руль. Команды в машину",
+      base: "lessons/2-4/", dataPath: "lessons/2-4/data.js",
+      pdf: "Helm_and_Engine_Orders_Tema_2-4.pdf", pptx: "Helm_and_Engine_Orders_Tema_2-4.pptx" },
+    { id: "pilot", code: "2.5", titleEn: "Taking the Pilot on Board", titleRu: "Приём лоцмана на борт",
+      base: "lessons/2-5/", dataPath: "lessons/2-5/data.js",
+      pdf: "Taking_the_Pilot_on_Board_Tema_2-5.pdf", pptx: "Taking_the_Pilot_on_Board_Tema_2-5.pptx" },
+    { id: "anchoring-orders", code: "2.6", titleEn: "Anchoring and Mooring Orders", titleRu: "Команды у якоря. Команды швартовки",
+      base: "lessons/2-6/", dataPath: "lessons/2-6/data.js",
+      pdf: "Anchoring_and_Mooring_Orders_Tema_2-6.pdf", pptx: "Anchoring_and_Mooring_Orders_Tema_2-6.pptx" },
+    { id: "marpol", code: "2.7", titleEn: "Environment Protection. MARPOL 73/78", titleRu: "Защита окружающей среды. MARPOL 73/78",
+      base: "lessons/2-7/", dataPath: "lessons/2-7/data.js",
+      pdf: "Environment_Protection_MARPOL_Tema_2-7.pdf", pptx: "Environment_Protection_MARPOL_Tema_2-7.pptx" },
+    { id: "lights", code: "3.1", titleEn: "Lights. Abbreviations. English Pilots", titleRu: "Огни. Сокращения. Английские лоции",
+      base: "lessons/3-1/", dataPath: "lessons/3-1/data.js",
+      pdf: "Lights_Abbreviations_and_English_Pilots_Tema_3-1.pdf", pptx: "Lights_Abbreviations_and_English_Pilots_Tema_3-1.pptx" },
+    { id: "anchorages", code: "3.2", titleEn: "Anchorages. General Abbreviations", titleRu: "Якорные стоянки. Общие сокращения",
+      base: "lessons/3-2/", dataPath: "lessons/3-2/data.js",
+      pdf: "Anchorages_and_General_Abbreviations_Tema_3-2.pdf", pptx: "Anchorages_and_General_Abbreviations_Tema_3-2.pptx" },
+    { id: "buoys", code: "3.3", titleEn: "Buoys and Shore Marks. Abbreviations", titleRu: "Буи и береговые знаки. Сокращения",
+      base: "lessons/3-3/", dataPath: "lessons/3-3/data.js",
+      pdf: "Buoys_and_Shore_Marks_Tema_3-3.pdf", pptx: "Buoys_and_Shore_Marks_Tema_3-3.pptx" },
+    { id: "tides", code: "3.4", titleEn: "Tidal Streams", titleRu: "Приливо-отливные течения",
+      base: "lessons/3-4/", dataPath: "lessons/3-4/data.js",
+      pdf: "Tidal_Streams_Tema_3-4.pdf", pptx: "Tidal_Streams_Tema_3-4.pptx" },
+    { id: "dangers-charts", code: "3.5", titleEn: "Dangers. Abbreviations. English Charts", titleRu: "Опасности. Сокращения. Английские морские карты",
+      base: "lessons/3-5/", dataPath: "lessons/3-5/data.js",
+      pdf: "Dangers_Abbreviations_and_English_Charts_Tema_3-5.pdf", pptx: "Dangers_Abbreviations_and_English_Charts_Tema_3-5.pptx" },
+    { id: "narrow-channels", code: "3.6", titleEn: "Narrow Channels and Canals", titleRu: "Прохождение узкостей и каналов",
+      base: "lessons/3-6/", dataPath: "lessons/3-6/data.js",
+      pdf: "Narrow_Channels_and_Canals_Tema_3-6.pdf", pptx: "Narrow_Channels_and_Canals_Tema_3-6.pptx" },
+    { id: "mooring", code: "3.7", titleEn: "Mooring", titleRu: "Швартовка",
+      base: "lessons/3-7/", dataPath: "lessons/3-7/data.js",
+      pdf: "Mooring_Tema_3-7.pdf", pptx: "Mooring_Tema_3-7.pptx" },
+    { id: "towing", code: "3.8", titleEn: "Towing", titleRu: "Буксировка",
+      base: "lessons/3-8/", dataPath: "lessons/3-8/data.js",
+      pdf: "Towing_Tema_3-8.pdf", pptx: "Towing_Tema_3-8.pptx" },
+    { id: "cargo-claims", code: "3.9", titleEn: "Cargo Work. Claims", titleRu: "Грузовые работы. Приём и сдача груза. Иски и претензии",
+      base: "lessons/3-9/", dataPath: "lessons/3-9/data.js",
+      pdf: "Cargo_Work_and_Claims_Tema_3.9.pdf", pptx: "Cargo_Work_and_Claims_Tema_3.9.pptx" },
+    { id: "sanitary", code: "3.10", titleEn: "Sanitary Inspection", titleRu: "Санитарный осмотр судна",
+      base: "lessons/3-10/", dataPath: "lessons/3-10/data.js",
+      pdf: "Sanitary_Inspection_Tema_3.10.pdf", pptx: "Sanitary_Inspection_Tema_3.10.pptx" },
+    { id: "customs", code: "3.11", titleEn: "Customs Inspection", titleRu: "Таможенный досмотр судна",
+      base: "lessons/3-11/", dataPath: "lessons/3-11/data.js",
+      pdf: "Customs_Inspection_Tema_3.11.pdf", pptx: "Customs_Inspection_Tema_3.11.pptx" },
+    { id: "innovations", code: "3.12", titleEn: "Science and Technology Achievements", titleRu: "Достижения и инновации в науке и технике",
+      base: "lessons/3-12/", dataPath: "lessons/3-12/data.js",
+      pdf: "Science_and_Technology_Achievements_Tema_3.12.pdf", pptx: "Science_and_Technology_Achievements_Tema_3.12.pptx" },
+    { id: "safety", code: "3.13", titleEn: "Safety and Labour Protection", titleRu: "Техника безопасности и охрана труда",
+      base: "lessons/3-13/", dataPath: "lessons/3-13/data.js",
+      pdf: "Safety_and_Labour_Protection_Tema_3.13.pdf", pptx: "Safety_and_Labour_Protection_Tema_3.13.pptx" },
+    { id: "engines", code: "3.14", titleEn: "Internal Combustion Engines", titleRu: "Двигатели внутреннего сгорания",
+      base: "lessons/3-14/", dataPath: "lessons/3-14/data.js",
+      pdf: "Internal_Combustion_Engines_Tema_3.14.pdf", pptx: "Internal_Combustion_Engines_Tema_3.14.pptx" },
+    { id: "smcp", code: "3.16", titleEn: "Standard Marine Communication Phrases (SMCP)", titleRu: "Стандартный морской навигационный словарь-разговорник",
+      base: "lessons/3-16/", dataPath: "lessons/3-16/data.js",
+      pdf: "Standard_Marine_Communication_Phrases_Tema_3-16.pdf", pptx: "Standard_Marine_Communication_Phrases_Tema_3-16.pptx" },
+    { id: "weather", code: "3.17", titleEn: "Weather Forecasts", titleRu: "Метеосводки",
+      base: "lessons/3-17/", dataPath: "lessons/3-17/data.js",
+      pdf: "Weather_Forecasts_Tema_3-17.pdf", pptx: "Weather_Forecasts_Tema_3-17.pptx" },
+    { id: "port-communication", code: "3.18", titleEn: "Business Communication in Port", titleRu: "Деловое общение в порту",
+      base: "lessons/3-18/", dataPath: "lessons/3-18/data.js",
+      pdf: "Business_Communication_in_Port_Tema_3-18.pdf", pptx: "Business_Communication_in_Port_Tema_3-18.pptx" },
+    { id: "correspondence", code: "3.19", titleEn: "Business Correspondence. Technical Documentation", titleRu: "Ведение деловой переписки. Техническая документация",
+      base: "lessons/3-19/", dataPath: "lessons/3-19/data.js",
+      pdf: "Business_Correspondence_and_Technical_Documentation_Tema_3-19.pdf", pptx: "Business_Correspondence_and_Technical_Documentation_Tema_3-19.pptx" }
   ];
   function lessonById(id) {
     for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === id) return LESSONS[i];
@@ -289,7 +376,36 @@
     var configs = {
       "crew-visit": { pts: { permission: [120, 85], gangway: [360, 85], "safety briefing": [640, 85], bridge: [120, 215], "engine room": [380, 215], logbook: [640, 215] }, links: [["permission", "gangway"], ["gangway", "safety briefing"], ["safety briefing", "bridge"], ["bridge", "engine room"], ["engine room", "logbook"]] },
       "job-market": { pts: { vacancy: [120, 85], CV: [360, 85], interview: [640, 85], contract: [120, 215], probation: [380, 215], promotion: [640, 215] }, links: [["vacancy", "CV"], ["CV", "interview"], ["interview", "contract"], ["contract", "probation"], ["probation", "promotion"]] },
-      "sea-practice": { pts: { "training record book": [120, 85], mentor: [360, 85], "bridge team": [640, 85], chart: [120, 215], mooring: [380, 215], "muster station": [640, 215] }, links: [["training record book", "mentor"], ["mentor", "bridge team"], ["bridge team", "chart"], ["chart", "mooring"], ["mooring", "muster station"]] }
+      "sea-practice": { pts: { "training record book": [120, 85], mentor: [360, 85], "bridge team": [640, 85], chart: [120, 215], mooring: [380, 215], "muster station": [640, 215] }, links: [["training record book", "mentor"], ["mentor", "bridge team"], ["bridge team", "chart"], ["chart", "mooring"], ["mooring", "muster station"]] },
+      "education": { pts: { school: [120, 85], academy: [360, 85], semester: [640, 85], examination: [120, 215], diploma: [380, 215], certificate: [640, 215] }, links: [["school", "academy"], ["academy", "semester"], ["semester", "examination"], ["examination", "diploma"], ["diploma", "certificate"]] },
+      "russia-cities": { pts: { Moscow: [120, 85], "Saint Petersburg": [360, 85], Kazan: [640, 85], Astrakhan: [120, 215], Volga: [380, 215], "Caspian Sea": [640, 215] }, links: [["Moscow", "Saint Petersburg"], ["Saint Petersburg", "Kazan"], ["Kazan", "Astrakhan"], ["Astrakhan", "Volga"], ["Volga", "Caspian Sea"]] },
+      "uk-usa": { pts: { London: [120, 85], Thames: [360, 85], Edinburgh: [640, 85], Washington: [120, 215], "New York": [380, 215], "Statue of Liberty": [640, 215] }, links: [["London", "Thames"], ["Thames", "Edinburgh"], ["Edinburgh", "Washington"], ["Washington", "New York"], ["New York", "Statue of Liberty"]] },
+      "business-communication": { pts: { greeting: [120, 85], email: [360, 85], meeting: [640, 85], agenda: [120, 215], negotiation: [380, 215], agreement: [640, 215] }, links: [["greeting", "email"], ["email", "meeting"], ["meeting", "agenda"], ["agenda", "negotiation"], ["negotiation", "agreement"]] },
+      "voyage-emergency": { pts: { alarm: [120, 85], "muster station": [360, 85], lifeboat: [640, 85], "life raft": [120, 215], "distress signal": [380, 215], Mayday: [640, 215] }, links: [["alarm", "muster station"], ["muster station", "lifeboat"], ["lifeboat", "life raft"], ["life raft", "distress signal"], ["distress signal", "Mayday"]] },
+      "duties": { pts: { duty: [120, 85], navigation: [360, 85], "cargo operations": [640, 85], "engine room": [120, 215], "to maintain": [380, 215], logbook: [640, 215] }, links: [["duty", "navigation"], ["navigation", "cargo operations"], ["cargo operations", "engine room"], ["engine room", "to maintain"], ["to maintain", "logbook"]] },
+      "self-development": { pts: { skill: [120, 85], mentor: [360, 85], simulator: [640, 85], manual: [120, 215], goal: [380, 215], "self-assessment": [640, 215] }, links: [["skill", "mentor"], ["mentor", "simulator"], ["simulator", "manual"], ["manual", "goal"], ["goal", "self-assessment"]] },
+      "helm-orders": { pts: { "hard a-starboard": [120, 85], steady: [360, 85], midships: [640, 85], "dead slow ahead": [120, 215], "full ahead": [380, 215], "stop engines": [640, 215] }, links: [["hard a-starboard", "steady"], ["steady", "midships"], ["midships", "dead slow ahead"], ["dead slow ahead", "full ahead"], ["full ahead", "stop engines"]] },
+      "pilot": { pts: { "pilot boat": [120, 85], "pilot ladder": [360, 85], alongside: [640, 85], "to advise": [120, 215], tug: [380, 215], berth: [640, 215] }, links: [["pilot boat", "pilot ladder"], ["pilot ladder", "alongside"], ["alongside", "to advise"], ["to advise", "tug"], ["tug", "berth"]] },
+      "anchoring-orders": { pts: { anchor: [120, 85], windlass: [360, 85], "anchor chain": [640, 85], headline: [120, 215], bollard: [380, 215], "all fast fore and aft": [640, 215] }, links: [["anchor", "windlass"], ["windlass", "anchor chain"], ["anchor chain", "headline"], ["headline", "bollard"], ["bollard", "all fast fore and aft"]] },
+      "marpol": { pts: { oil: [120, 85], garbage: [360, 85], sewage: [640, 85], plastic: [120, 215], discharge: [380, 215], "special area": [640, 215] }, links: [["oil", "garbage"], ["garbage", "sewage"], ["sewage", "plastic"], ["plastic", "discharge"], ["discharge", "special area"]] },
+      "lights": { pts: { lighthouse: [120, 85], "flashing light": [360, 85], "sector light": [640, 85], "leading lights": [120, 215], "masthead light": [380, 215], "pilot book": [640, 215] }, links: [["lighthouse", "flashing light"], ["flashing light", "sector light"], ["sector light", "leading lights"], ["leading lights", "masthead light"], ["masthead light", "pilot book"]] },
+      "anchorages": { pts: { anchorage: [120, 85], anchor: [360, 85], windlass: [640, 85], scope: [120, 215], "anchor watch": [380, 215], "to weigh anchor": [640, 215] }, links: [["anchorage", "anchor"], ["anchor", "windlass"], ["windlass", "scope"], ["scope", "anchor watch"], ["anchor watch", "to weigh anchor"]] },
+      "buoys": { pts: { buoy: [120, 85], "port hand mark": [360, 85], "starboard hand mark": [640, 85], "cardinal mark": [120, 215], "safe water mark": [380, 215], topmark: [640, 215] }, links: [["buoy", "port hand mark"], ["port hand mark", "starboard hand mark"], ["starboard hand mark", "cardinal mark"], ["cardinal mark", "safe water mark"], ["safe water mark", "topmark"]] },
+      "tides": { pts: { tide: [120, 85], "flood tide": [360, 85], "ebb tide": [640, 85], "slack water": [120, 215], "spring tide": [380, 215], "tide table": [640, 215] }, links: [["tide", "flood tide"], ["flood tide", "ebb tide"], ["ebb tide", "slack water"], ["slack water", "spring tide"], ["spring tide", "tide table"]] },
+      "dangers-charts": { pts: { rock: [120, 85], reef: [360, 85], shoal: [640, 85], wreck: [120, 215], "danger line": [380, 215], "under-keel clearance": [640, 215] }, links: [["rock", "reef"], ["reef", "shoal"], ["shoal", "wreck"], ["wreck", "danger line"], ["danger line", "under-keel clearance"]] },
+      "narrow-channels": { pts: { canal: [120, 85], lock: [360, 85], convoy: [640, 85], pilotage: [120, 215], "speed limit": [380, 215], "bank effect": [640, 215] }, links: [["canal", "lock"], ["lock", "convoy"], ["convoy", "pilotage"], ["pilotage", "speed limit"], ["speed limit", "bank effect"]] },
+      "mooring": { pts: { mooring: [120, 85], "head line": [360, 85], "stern line": [640, 85], spring: [120, 215], bollard: [380, 215], fender: [640, 215] }, links: [["mooring", "head line"], ["head line", "stern line"], ["stern line", "spring"], ["spring", "bollard"], ["bollard", "fender"]] },
+      "towing": { pts: { tug: [120, 85], towline: [360, 85], "bollard pull": [640, 85], "dead ship": [120, 215], "towage plan": [380, 215], "escort tug": [640, 215] }, links: [["tug", "towline"], ["towline", "bollard pull"], ["bollard pull", "dead ship"], ["dead ship", "towage plan"], ["towage plan", "escort tug"]] },
+      "cargo-claims": { pts: { loading: [120, 85], "bill of lading": [360, 85], discharge: [640, 85], damage: [120, 215], claim: [380, 215], "charter party": [640, 215] }, links: [["loading", "bill of lading"], ["bill of lading", "discharge"], ["discharge", "damage"], ["damage", "claim"], ["claim", "charter party"]] },
+      "sanitary": { pts: { quarantine: [120, 85], "free pratique": [360, 85], "health declaration": [640, 85], inspection: [120, 215], deratting: [380, 215], disinfection: [640, 215] }, links: [["quarantine", "free pratique"], ["free pratique", "health declaration"], ["health declaration", "inspection"], ["inspection", "deratting"], ["deratting", "disinfection"]] },
+      "customs": { pts: { "customs declaration": [120, 85], manifest: [360, 85], inspection: [640, 85], duty: [120, 215], clearance: [380, 215], seizure: [640, 215] }, links: [["customs declaration", "manifest"], ["manifest", "inspection"], ["inspection", "duty"], ["duty", "clearance"], ["clearance", "seizure"]] },
+      "innovations": { pts: { sensors: [120, 85], automation: [360, 85], "remote control": [640, 85], ECDIS: [120, 215], satellite: [380, 215], innovation: [640, 215] }, links: [["sensors", "automation"], ["automation", "remote control"], ["remote control", "ECDIS"], ["ECDIS", "satellite"], ["satellite", "innovation"]] },
+      "safety": { pts: { PPE: [120, 85], "enclosed space": [360, 85], permit: [640, 85], "risk assessment": [120, 215], drill: [380, 215], "first aid": [640, 215] }, links: [["PPE", "enclosed space"], ["enclosed space", "permit"], ["permit", "risk assessment"], ["risk assessment", "drill"], ["drill", "first aid"]] },
+      "engines": { pts: { "fuel injection": [120, 85], crankshaft: [360, 85], piston: [640, 85], cylinder: [120, 215], turbocharger: [380, 215], exhaust: [640, 215] }, links: [["fuel injection", "crankshaft"], ["crankshaft", "piston"], ["piston", "cylinder"], ["cylinder", "turbocharger"], ["turbocharger", "exhaust"]] },
+      "smcp": { pts: { "VHF radio": [120, 85], message: [360, 85], tug: [640, 85], ETA: [120, 215], anchor: [380, 215], distress: [640, 215] }, links: [["VHF radio", "message"], ["message", "tug"], ["tug", "ETA"], ["ETA", "anchor"], ["anchor", "distress"]] },
+      "weather": { pts: { "weather forecast": [120, 85], wind: [360, 85], barometer: [640, 85], visibility: [120, 215], fog: [380, 215], storm: [640, 215] }, links: [["weather forecast", "wind"], ["wind", "barometer"], ["barometer", "visibility"], ["visibility", "fog"], ["fog", "storm"]] },
+      "port-communication": { pts: { "notice of readiness": [120, 85], berth: [360, 85], agent: [640, 85], stevedore: [120, 215], laytime: [380, 215], "letter of protest": [640, 215] }, links: [["notice of readiness", "berth"], ["berth", "agent"], ["agent", "stevedore"], ["stevedore", "laytime"], ["laytime", "letter of protest"]] },
+      "correspondence": { pts: { enquiry: [120, 85], quotation: [360, 85], order: [640, 85], "letter of complaint": [120, 215], "letter of protest": [380, 215], manual: [640, 215] }, links: [["enquiry", "quotation"], ["quotation", "order"], ["order", "letter of complaint"], ["letter of complaint", "letter of protest"], ["letter of protest", "manual"]] }
     };
     var cfg = configs[D.topic.id] || { pts: ship, links: [] };
     var pts = cfg.pts;
@@ -327,7 +443,7 @@
      On http(s), hide them (with a note) when the PDF answers 404. */
   function checkDownloads() {
     if (location.protocol.indexOf("http") !== 0) return;
-    fetch(res("files/" + CUR.pdf), { method: "HEAD" }).then(function (r) {
+    fetch((CUR.base || "") + "files/" + CUR.pdf, { method: "HEAD" }).then(function (r) {
       if (r.ok) return;
       document.querySelectorAll(".dl-btn").forEach(function (el) { el.style.display = "none"; });
       document.querySelectorAll(".dl-note").forEach(function (el) { el.style.display = ""; });
@@ -359,7 +475,7 @@
       '<h2>maritime english</h2>' +
       '<p>Готовые уроки по темам программы: слайды, вокабуляр с озвучкой, текст с озвучкой.</p>' +
       '<p class="hero-links"><a class="hero-link" href="#/lesson/' + esc(first.id) + '">открыть урок ' + esc(first.code) + ' →</a>' +
-      '<a class="hero-link dim dl-btn" href="files/' + esc(first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
+      '<a class="hero-link dim dl-btn" href="' + esc((first.base || "") + "files/" + first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
       '<p class="hero-meta">СГ.02 · 26.02.03 Судовождение</p></div>' +
       '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
       modeBanner() +
