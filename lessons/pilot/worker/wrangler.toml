@@ -7,4 +7,4 @@ binding = "ME_SESSIONS"
 # Create the namespace first (needs Cloudflare login):
 #   npx wrangler kv namespace create ME_SESSIONS
 # then paste the returned id here:
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "b3f8aa6a108949658aac66352d9a6c7a"

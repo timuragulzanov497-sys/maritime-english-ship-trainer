@@ -139,10 +139,11 @@
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   /* Photos: local assets/ normally; the same Wikimedia Commons files when the
-     site runs on *.vercel.app (local assets are not in the git deploy yet). */
+     site runs on *.vercel.app or *.pages.dev (local assets are not in the
+     git deploy yet). */
   function photoURL(file) {
     var remote = (D.photoRemote || {})[file];
-    if (remote && /\.vercel\.app$/.test(location.hostname)) return remote;
+    if (remote && /\.(vercel\.app|pages\.dev)$/.test(location.hostname)) return remote;
     return res("assets/" + file);
   }
   /* Speech fallback: if an mp3 file is missing (e.g. the Vercel deploy without
@@ -166,7 +167,7 @@
     if (btn) btn.onclick = function () { window.speechSynthesis.cancel(); btn.textContent = "▶ Слушать голосом браузера"; btn.onclick = function () { speakText(text, btn); }; };
   }
   function apiBase() {
-    return (window.ME_API_BASE || localStorage.getItem("me_api_base") || "").replace(/\/$/, "");
+    return (localStorage.getItem("me_api_base") || window.ME_API_BASE || "").replace(/\/$/, "");
   }
   function isLive() { return !!apiBase(); }
 
