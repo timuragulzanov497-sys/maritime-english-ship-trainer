@@ -278,11 +278,6 @@
   };
 
   /* ---------- shared bits ---------- */
-  function modeBanner() {
-    if (isLive()) return '<p class="live-note"><b>Бэкенд подключён:</b> ' + esc(apiBase()) + ' — сессии и оценки общие для преподавателя и учеников, живут 24 часа.</p>';
-    return '<p class="demo-note"><b>ДЕМО-РЕЖИМ.</b> Бэкенд (Worker + KV) не подключён: сессии и оценки хранятся только в этом браузере и не видны на других устройствах. ' +
-      'Для работы между устройствами разверните Worker — инструкция в <code>site/worker/README.md</code>, затем введите его адрес в настройках ниже.</p>';
-  }
   function gradeOf(pct) {
     if (pct >= 90) return 5; if (pct >= 75) return 4; if (pct >= 60) return 3; return 2;
   }
@@ -479,14 +474,13 @@
       '<a class="hero-link dim dl-btn" href="' + esc((first.base || "") + "files/" + first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
       '<p class="hero-meta">СГ.02 · 26.02.03 Судовождение</p></div>' +
       '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
-      modeBanner() +
       '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем</span><h2>все темы программы</h2>' +
       '</div>' +
       '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
       activeRows + soonRows +
       '</tbody></table></section>' +
       '<section class="log-note"><details><summary>Подключение бэкенда (Worker + KV)</summary>' +
-      '<p class="muted">Без бэкенда сайт работает в демо-режиме (см. примечание выше). Когда Worker развёрнут, введите его адрес здесь — он сохранится в этом браузере.</p>' +
+      '<p class="muted">Без бэкенда сайт работает в демо-режиме. Когда Worker развёрнут, введите его адрес здесь — он сохранится в этом браузере.</p>' +
       '<label>Адрес Worker (например, https://me-lessons.имя.workers.dev)</label>' +
       '<input type="text" id="apiBase" value="' + esc(apiBase()) + '" placeholder="https://...">' +
       '<p><button class="btn small" id="saveApi">Сохранить</button> <span id="apiSaved" class="muted"></span></p>' +
@@ -546,7 +540,7 @@
     slidesBuilt = false;
     var t = D.topic;
     var ph = D.photos;
-    app.innerHTML = modeBanner() +
+    app.innerHTML =
       '<section class="spread"><div class="spread-text"><span class="kicker">тема ' + esc(t.code) + ' · ' + esc(t.spec) + '</span>' +
       '<h2>' + esc(t.titleEn) + ' — ' + esc(t.titleRu) + '</h2>' +
       '<p class="lede">Цели урока: ' + D.goals.map(esc).join(" ") + '</p>' +
