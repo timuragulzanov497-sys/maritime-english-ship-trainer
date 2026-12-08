@@ -626,8 +626,10 @@
   /* Slides: all 8 are built once when the lesson opens, so switching
      slides only shows/hides them instead of rebuilding the slide and
      re-downloading its photos (that rebuild + photo reload is what made
-     the page look like it was restarting). The slide box keeps the
-     tallest slide's height so the nav buttons never jump. */
+     the page look like it was restarting). The slide box height follows
+     the current slide and glides to it (CSS transition on min-height),
+     so there is no empty field under short slides and the nav buttons
+     move smoothly instead of jumping. */
   function buildSlides() {
     var box = document.getElementById("slideBox");
     if (!box) return;
@@ -641,8 +643,8 @@
     });
     slidesBuilt = true;
     fitSlideHeight();
-    /* Re-measure as photos finish loading and on resize: heights grow
-       once images arrive, so the box only ever grows to the true max. */
+    /* Re-measure as photos finish loading and on resize: heights settle
+       once images arrive, so the box glides to the true current height. */
     box.querySelectorAll("img").forEach(function (img) {
       img.addEventListener("load", fitSlideHeight);
     });
@@ -655,18 +657,10 @@
   function fitSlideHeight() {
     var box = document.getElementById("slideBox");
     if (!box || !slidesBuilt) return;
-    var w = box.clientWidth;
-    if (!w) return;
-    var max = 0;
-    box.querySelectorAll(".slide-page").forEach(function (el) {
-      var c = el.cloneNode(true);
-      c.style.cssText = "display:block;position:absolute;visibility:hidden;left:0;top:0;width:" + w + "px;";
-      box.appendChild(c);
-      var h = c.offsetHeight;
-      box.removeChild(c);
-      if (h > max) max = h;
-    });
-    if (max > 0) box.style.minHeight = max + "px";
+    var cur = box.querySelector('.slide-page[data-slide="' + curSlide + '"]');
+    if (!cur) return;
+    var h = cur.offsetHeight;
+    if (h > 0) box.style.minHeight = h + "px";
   }
   function showSlide(n) {
     curSlide = Math.max(1, Math.min(8, n));
@@ -677,6 +671,7 @@
       el.style.display = (+el.getAttribute("data-slide") === curSlide) ? "" : "none";
     });
     document.getElementById("slideCount").textContent = "Слайд " + curSlide + " из 8";
+    fitSlideHeight();
   }
   function bindSlideNav() {
     document.getElementById("prevSlide").onclick = function () { showSlide(curSlide - 1); };

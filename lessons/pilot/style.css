@@ -161,7 +161,7 @@ input[type=text]:focus, select:focus { outline: 2px solid var(--ink); outline-of
 
 /* slides */
 .slide-wrap { position: relative; }
-.slide { border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; background: var(--sheet); }
+.slide { border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; background: var(--sheet); transition: min-height .25s ease; }
 .slide-head { background: var(--ink); color: var(--sail); padding: 18px 22px; }
 .slide-head .kicker { color: var(--sail); margin-bottom: 6px; }
 .slide-head h3 { color: var(--sail); font-size: 24px; }
