@@ -540,9 +540,10 @@
   }
 
   /* ---------- teacher lesson ---------- */
-  var curSlide = 1, curSession = null;
+  var curSlide = 1, curSession = null, slidesBuilt = false, slideResizeBound = false;
   function renderLesson() {
     stopProgressTimer();
+    slidesBuilt = false;
     var t = D.topic;
     var ph = D.photos;
     app.innerHTML = modeBanner() +
@@ -622,15 +623,60 @@
     }
     showSlide(1);
   }
+  /* Slides: all 8 are built once when the lesson opens, so switching
+     slides only shows/hides them instead of rebuilding the slide and
+     re-downloading its photos (that rebuild + photo reload is what made
+     the page look like it was restarting). The slide box keeps the
+     tallest slide's height so the nav buttons never jump. */
+  function buildSlides() {
+    var box = document.getElementById("slideBox");
+    if (!box) return;
+    var html = "";
+    for (var n = 1; n <= 8; n++) {
+      html += '<div class="slide-page" data-slide="' + n + '"' + (n === 1 ? "" : ' style="display:none"') + ">" + slideHTML(n) + "</div>";
+    }
+    box.innerHTML = html;
+    box.querySelectorAll(".play-btn").forEach(function (b) {
+      b.onclick = function () { playAudio(b.getAttribute("data-audio"), b, b.getAttribute("data-word")); };
+    });
+    slidesBuilt = true;
+    fitSlideHeight();
+    /* Re-measure as photos finish loading and on resize: heights grow
+       once images arrive, so the box only ever grows to the true max. */
+    box.querySelectorAll("img").forEach(function (img) {
+      img.addEventListener("load", fitSlideHeight);
+    });
+    setTimeout(fitSlideHeight, 1000);
+    if (!slideResizeBound) {
+      slideResizeBound = true;
+      window.addEventListener("resize", function () { setTimeout(fitSlideHeight, 150); });
+    }
+  }
+  function fitSlideHeight() {
+    var box = document.getElementById("slideBox");
+    if (!box || !slidesBuilt) return;
+    var w = box.clientWidth;
+    if (!w) return;
+    var max = 0;
+    box.querySelectorAll(".slide-page").forEach(function (el) {
+      var c = el.cloneNode(true);
+      c.style.cssText = "display:block;position:absolute;visibility:hidden;left:0;top:0;width:" + w + "px;";
+      box.appendChild(c);
+      var h = c.offsetHeight;
+      box.removeChild(c);
+      if (h > max) max = h;
+    });
+    if (max > 0) box.style.minHeight = max + "px";
+  }
   function showSlide(n) {
     curSlide = Math.max(1, Math.min(8, n));
     var box = document.getElementById("slideBox");
     if (!box) return;
-    box.innerHTML = slideHTML(curSlide);
-    document.getElementById("slideCount").textContent = "Слайд " + curSlide + " из 8";
-    box.querySelectorAll(".play-btn").forEach(function (b) {
-      b.onclick = function () { playAudio(b.getAttribute("data-audio"), b, b.getAttribute("data-word")); };
+    if (!slidesBuilt) buildSlides();
+    box.querySelectorAll(".slide-page").forEach(function (el) {
+      el.style.display = (+el.getAttribute("data-slide") === curSlide) ? "" : "none";
     });
+    document.getElementById("slideCount").textContent = "Слайд " + curSlide + " из 8";
   }
   function bindSlideNav() {
     document.getElementById("prevSlide").onclick = function () { showSlide(curSlide - 1); };
