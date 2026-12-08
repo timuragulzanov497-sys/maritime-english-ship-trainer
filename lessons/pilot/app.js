@@ -478,20 +478,8 @@
       '</div>' +
       '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
       activeRows + soonRows +
-      '</tbody></table></section>' +
-      '<section class="log-note"><details><summary>Подключение бэкенда (Worker + KV)</summary>' +
-      '<p class="muted">Без бэкенда сайт работает в демо-режиме. Когда Worker развёрнут, введите его адрес здесь — он сохранится в этом браузере.</p>' +
-      '<label>Адрес Worker (например, https://me-lessons.имя.workers.dev)</label>' +
-      '<input type="text" id="apiBase" value="' + esc(apiBase()) + '" placeholder="https://...">' +
-      '<p><button class="btn small" id="saveApi">Сохранить</button> <span id="apiSaved" class="muted"></span></p>' +
-      '<p class="muted">Инструкция по развёртыванию: <code>site/worker/README.md</code></p></details></section>';
+      '</tbody></table></section>';
     checkDownloads();
-    var btn = document.getElementById("saveApi");
-    if (btn) btn.onclick = function () {
-      localStorage.setItem("me_api_base", document.getElementById("apiBase").value.trim());
-      document.getElementById("apiSaved").textContent = "Сохранено. Страница перезагрузится.";
-      setTimeout(function () { location.reload(); }, 600);
-    };
   }
 
   /* Teacher-only answer key (lesson page only — never rendered on the
