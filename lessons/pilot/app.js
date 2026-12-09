@@ -1,4 +1,5 @@
-/* Maritime English — teacher site (33 lessons: 1.1–3.19).
+/* Maritime English — teacher site (47 lessons: 1st course, ОУД.06, 14 topics;
+   2nd course, СГ.02, 33 topics 1.1–3.19).
    Backend: Cloudflare Worker + KV when ME_API_BASE is set (see worker/README.md).
    Without it the site runs in clearly labelled DEMO mode: sessions and results
    live only in this browser (localStorage) and are NOT shared with other devices.
@@ -9,105 +10,147 @@
 
   /* ---------- lesson registry ---------- */
   var LESSONS = [
-    { id: "education", code: "1.1", titleEn: "Education", titleRu: "Образование",
+    { id: "education", course: "2", code: "1.1", titleEn: "Education", titleRu: "Образование",
       base: "lessons/1-1/", dataPath: "lessons/1-1/data.js",
       pdf: "Education_Tema_1-1.pdf", pptx: "Education_Tema_1-1.pptx" },
-    { id: "russia-cities", code: "1.2", titleEn: "Russia. Cities", titleRu: "Российская Федерация. Города",
+    { id: "russia-cities", course: "2", code: "1.2", titleEn: "Russia. Cities", titleRu: "Российская Федерация. Города",
       base: "lessons/1-2/", dataPath: "lessons/1-2/data.js",
       pdf: "Russia_Cities_Tema_1-2.pdf", pptx: "Russia_Cities_Tema_1-2.pptx" },
-    { id: "uk-usa", code: "1.3", titleEn: "English-Speaking Countries: the UK and the USA", titleRu: "Страны изучаемого языка: Великобритания, США",
+    { id: "uk-usa", course: "2", code: "1.3", titleEn: "English-Speaking Countries: the UK and the USA", titleRu: "Страны изучаемого языка: Великобритания, США",
       base: "lessons/1-3/", dataPath: "lessons/1-3/data.js",
       pdf: "English_Speaking_Countries_UK_and_USA_Tema_1-3.pdf", pptx: "English_Speaking_Countries_UK_and_USA_Tema_1-3.pptx" },
-    { id: "business-communication", code: "1.4", titleEn: "Business Communication Basics", titleRu: "Основы делового общения",
+    { id: "business-communication", course: "2", code: "1.4", titleEn: "Business Communication Basics", titleRu: "Основы делового общения",
       base: "lessons/1-4/", dataPath: "lessons/1-4/data.js",
       pdf: "Business_Communication_Basics_Tema_1-4.pdf", pptx: "Business_Communication_Basics_Tema_1-4.pptx" },
-    { id: "voyage-emergency", code: "1.5", titleEn: "Voyage. Emergency at Sea", titleRu: "Рейс. Случай в море",
+    { id: "voyage-emergency", course: "2", code: "1.5", titleEn: "Voyage. Emergency at Sea", titleRu: "Рейс. Случай в море",
       base: "lessons/1-5/", dataPath: "lessons/1-5/data.js",
       pdf: "Voyage_Emergency_at_Sea_Tema_1-5.pdf", pptx: "Voyage_Emergency_at_Sea_Tema_1-5.pptx" },
-    { id: "water-transport", code: "1.6", titleEn: "Water Transport and Ships", titleRu: "Водный транспорт и суда",
+    { id: "water-transport", course: "2", code: "1.6", titleEn: "Water Transport and Ships", titleRu: "Водный транспорт и суда",
       base: "", dataPath: "data.js",
       pdf: "Water_Transport_and_Ships_Tema_1-6.pdf", pptx: "Water_Transport_and_Ships_Tema_1-6.pptx" },
-    { id: "crew-visit", code: "1.7", titleEn: "Ship's Crew. Visiting a Ship", titleRu: "Экипаж судна. Посещение судна",
+    { id: "crew-visit", course: "2", code: "1.7", titleEn: "Ship's Crew. Visiting a Ship", titleRu: "Экипаж судна. Посещение судна",
       base: "lessons/1-7/", dataPath: "lessons/1-7/data.js",
       pdf: "Ships_Crew_and_Visiting_a_Ship_Tema_1-7.pdf", pptx: "Ships_Crew_and_Visiting_a_Ship_Tema_1-7.pptx" },
-    { id: "job-market", code: "1.8", titleEn: "Labour Market. Employment", titleRu: "Рынок труда, трудоустройство",
+    { id: "job-market", course: "2", code: "1.8", titleEn: "Labour Market. Employment", titleRu: "Рынок труда, трудоустройство",
       base: "lessons/1-8/", dataPath: "lessons/1-8/data.js",
       pdf: "Labour_Market_and_Employment_Tema_1-8.pdf", pptx: "Labour_Market_and_Employment_Tema_1-8.pptx" },
-    { id: "sea-practice", code: "2.1", titleEn: "Sea Practice", titleRu: "Плавательная практика",
+    { id: "sea-practice", course: "2", code: "2.1", titleEn: "Sea Practice", titleRu: "Плавательная практика",
       base: "lessons/2-1/", dataPath: "lessons/2-1/data.js",
       pdf: "Sea_Practice_Tema_2-1.pdf", pptx: "Sea_Practice_Tema_2-1.pptx" },
-    { id: "duties", code: "2.2", titleEn: "Duties of the Navigator and the Engineer", titleRu: "Должностные обязанности судоводителя и судомеханика",
+    { id: "duties", course: "2", code: "2.2", titleEn: "Duties of the Navigator and the Engineer", titleRu: "Должностные обязанности судоводителя и судомеханика",
       base: "lessons/2-2/", dataPath: "lessons/2-2/data.js",
       pdf: "Duties_of_the_Navigator_and_the_Engineer_Tema_2-2.pdf", pptx: "Duties_of_the_Navigator_and_the_Engineer_Tema_2-2.pptx" },
-    { id: "self-development", code: "2.3", titleEn: "Professional Self-Development", titleRu: "Саморазвитие в профессии",
+    { id: "self-development", course: "2", code: "2.3", titleEn: "Professional Self-Development", titleRu: "Саморазвитие в профессии",
       base: "lessons/2-3/", dataPath: "lessons/2-3/data.js",
       pdf: "Professional_Self-Development_Tema_2-3.pdf", pptx: "Professional_Self-Development_Tema_2-3.pptx" },
-    { id: "helm-orders", code: "2.4", titleEn: "Helm and Engine Orders", titleRu: "Команды на руль. Команды в машину",
+    { id: "helm-orders", course: "2", code: "2.4", titleEn: "Helm and Engine Orders", titleRu: "Команды на руль. Команды в машину",
       base: "lessons/2-4/", dataPath: "lessons/2-4/data.js",
       pdf: "Helm_and_Engine_Orders_Tema_2-4.pdf", pptx: "Helm_and_Engine_Orders_Tema_2-4.pptx" },
-    { id: "pilot", code: "2.5", titleEn: "Taking the Pilot on Board", titleRu: "Приём лоцмана на борт",
+    { id: "pilot", course: "2", code: "2.5", titleEn: "Taking the Pilot on Board", titleRu: "Приём лоцмана на борт",
       base: "lessons/2-5/", dataPath: "lessons/2-5/data.js",
       pdf: "Taking_the_Pilot_on_Board_Tema_2-5.pdf", pptx: "Taking_the_Pilot_on_Board_Tema_2-5.pptx" },
-    { id: "anchoring-orders", code: "2.6", titleEn: "Anchoring and Mooring Orders", titleRu: "Команды у якоря. Команды швартовки",
+    { id: "anchoring-orders", course: "2", code: "2.6", titleEn: "Anchoring and Mooring Orders", titleRu: "Команды у якоря. Команды швартовки",
       base: "lessons/2-6/", dataPath: "lessons/2-6/data.js",
       pdf: "Anchoring_and_Mooring_Orders_Tema_2-6.pdf", pptx: "Anchoring_and_Mooring_Orders_Tema_2-6.pptx" },
-    { id: "marpol", code: "2.7", titleEn: "Environment Protection. MARPOL 73/78", titleRu: "Защита окружающей среды. MARPOL 73/78",
+    { id: "marpol", course: "2", code: "2.7", titleEn: "Environment Protection. MARPOL 73/78", titleRu: "Защита окружающей среды. MARPOL 73/78",
       base: "lessons/2-7/", dataPath: "lessons/2-7/data.js",
       pdf: "Environment_Protection_MARPOL_Tema_2-7.pdf", pptx: "Environment_Protection_MARPOL_Tema_2-7.pptx" },
-    { id: "lights", code: "3.1", titleEn: "Lights. Abbreviations. English Pilots", titleRu: "Огни. Сокращения. Английские лоции",
+    { id: "lights", course: "2", code: "3.1", titleEn: "Lights. Abbreviations. English Pilots", titleRu: "Огни. Сокращения. Английские лоции",
       base: "lessons/3-1/", dataPath: "lessons/3-1/data.js",
       pdf: "Lights_Abbreviations_and_English_Pilots_Tema_3-1.pdf", pptx: "Lights_Abbreviations_and_English_Pilots_Tema_3-1.pptx" },
-    { id: "anchorages", code: "3.2", titleEn: "Anchorages. General Abbreviations", titleRu: "Якорные стоянки. Общие сокращения",
+    { id: "anchorages", course: "2", code: "3.2", titleEn: "Anchorages. General Abbreviations", titleRu: "Якорные стоянки. Общие сокращения",
       base: "lessons/3-2/", dataPath: "lessons/3-2/data.js",
       pdf: "Anchorages_and_General_Abbreviations_Tema_3-2.pdf", pptx: "Anchorages_and_General_Abbreviations_Tema_3-2.pptx" },
-    { id: "buoys", code: "3.3", titleEn: "Buoys and Shore Marks. Abbreviations", titleRu: "Буи и береговые знаки. Сокращения",
+    { id: "buoys", course: "2", code: "3.3", titleEn: "Buoys and Shore Marks. Abbreviations", titleRu: "Буи и береговые знаки. Сокращения",
       base: "lessons/3-3/", dataPath: "lessons/3-3/data.js",
       pdf: "Buoys_and_Shore_Marks_Tema_3-3.pdf", pptx: "Buoys_and_Shore_Marks_Tema_3-3.pptx" },
-    { id: "tides", code: "3.4", titleEn: "Tidal Streams", titleRu: "Приливо-отливные течения",
+    { id: "tides", course: "2", code: "3.4", titleEn: "Tidal Streams", titleRu: "Приливо-отливные течения",
       base: "lessons/3-4/", dataPath: "lessons/3-4/data.js",
       pdf: "Tidal_Streams_Tema_3-4.pdf", pptx: "Tidal_Streams_Tema_3-4.pptx" },
-    { id: "dangers-charts", code: "3.5", titleEn: "Dangers. Abbreviations. English Charts", titleRu: "Опасности. Сокращения. Английские морские карты",
+    { id: "dangers-charts", course: "2", code: "3.5", titleEn: "Dangers. Abbreviations. English Charts", titleRu: "Опасности. Сокращения. Английские морские карты",
       base: "lessons/3-5/", dataPath: "lessons/3-5/data.js",
       pdf: "Dangers_Abbreviations_and_English_Charts_Tema_3-5.pdf", pptx: "Dangers_Abbreviations_and_English_Charts_Tema_3-5.pptx" },
-    { id: "narrow-channels", code: "3.6", titleEn: "Narrow Channels and Canals", titleRu: "Прохождение узкостей и каналов",
+    { id: "narrow-channels", course: "2", code: "3.6", titleEn: "Narrow Channels and Canals", titleRu: "Прохождение узкостей и каналов",
       base: "lessons/3-6/", dataPath: "lessons/3-6/data.js",
       pdf: "Narrow_Channels_and_Canals_Tema_3-6.pdf", pptx: "Narrow_Channels_and_Canals_Tema_3-6.pptx" },
-    { id: "mooring", code: "3.7", titleEn: "Mooring", titleRu: "Швартовка",
+    { id: "mooring", course: "2", code: "3.7", titleEn: "Mooring", titleRu: "Швартовка",
       base: "lessons/3-7/", dataPath: "lessons/3-7/data.js",
       pdf: "Mooring_Tema_3-7.pdf", pptx: "Mooring_Tema_3-7.pptx" },
-    { id: "towing", code: "3.8", titleEn: "Towing", titleRu: "Буксировка",
+    { id: "towing", course: "2", code: "3.8", titleEn: "Towing", titleRu: "Буксировка",
       base: "lessons/3-8/", dataPath: "lessons/3-8/data.js",
       pdf: "Towing_Tema_3-8.pdf", pptx: "Towing_Tema_3-8.pptx" },
-    { id: "cargo-claims", code: "3.9", titleEn: "Cargo Work. Claims", titleRu: "Грузовые работы. Приём и сдача груза. Иски и претензии",
+    { id: "cargo-claims", course: "2", code: "3.9", titleEn: "Cargo Work. Claims", titleRu: "Грузовые работы. Приём и сдача груза. Иски и претензии",
       base: "lessons/3-9/", dataPath: "lessons/3-9/data.js",
       pdf: "Cargo_Work_and_Claims_Tema_3.9.pdf", pptx: "Cargo_Work_and_Claims_Tema_3.9.pptx" },
-    { id: "sanitary", code: "3.10", titleEn: "Sanitary Inspection", titleRu: "Санитарный осмотр судна",
+    { id: "sanitary", course: "2", code: "3.10", titleEn: "Sanitary Inspection", titleRu: "Санитарный осмотр судна",
       base: "lessons/3-10/", dataPath: "lessons/3-10/data.js",
       pdf: "Sanitary_Inspection_Tema_3.10.pdf", pptx: "Sanitary_Inspection_Tema_3.10.pptx" },
-    { id: "customs", code: "3.11", titleEn: "Customs Inspection", titleRu: "Таможенный досмотр судна",
+    { id: "customs", course: "2", code: "3.11", titleEn: "Customs Inspection", titleRu: "Таможенный досмотр судна",
       base: "lessons/3-11/", dataPath: "lessons/3-11/data.js",
       pdf: "Customs_Inspection_Tema_3.11.pdf", pptx: "Customs_Inspection_Tema_3.11.pptx" },
-    { id: "innovations", code: "3.12", titleEn: "Science and Technology Achievements", titleRu: "Достижения и инновации в науке и технике",
+    { id: "innovations", course: "2", code: "3.12", titleEn: "Science and Technology Achievements", titleRu: "Достижения и инновации в науке и технике",
       base: "lessons/3-12/", dataPath: "lessons/3-12/data.js",
       pdf: "Science_and_Technology_Achievements_Tema_3.12.pdf", pptx: "Science_and_Technology_Achievements_Tema_3.12.pptx" },
-    { id: "safety", code: "3.13", titleEn: "Safety and Labour Protection", titleRu: "Техника безопасности и охрана труда",
+    { id: "safety", course: "2", code: "3.13", titleEn: "Safety and Labour Protection", titleRu: "Техника безопасности и охрана труда",
       base: "lessons/3-13/", dataPath: "lessons/3-13/data.js",
       pdf: "Safety_and_Labour_Protection_Tema_3.13.pdf", pptx: "Safety_and_Labour_Protection_Tema_3.13.pptx" },
-    { id: "engines", code: "3.14", titleEn: "Internal Combustion Engines", titleRu: "Двигатели внутреннего сгорания",
+    { id: "engines", course: "2", code: "3.14", titleEn: "Internal Combustion Engines", titleRu: "Двигатели внутреннего сгорания",
       base: "lessons/3-14/", dataPath: "lessons/3-14/data.js",
       pdf: "Internal_Combustion_Engines_Tema_3.14.pdf", pptx: "Internal_Combustion_Engines_Tema_3.14.pptx" },
-    { id: "smcp", code: "3.16", titleEn: "Standard Marine Communication Phrases (SMCP)", titleRu: "Стандартный морской навигационный словарь-разговорник",
+    { id: "smcp", course: "2", code: "3.16", titleEn: "Standard Marine Communication Phrases (SMCP)", titleRu: "Стандартный морской навигационный словарь-разговорник",
       base: "lessons/3-16/", dataPath: "lessons/3-16/data.js",
       pdf: "Standard_Marine_Communication_Phrases_Tema_3-16.pdf", pptx: "Standard_Marine_Communication_Phrases_Tema_3-16.pptx" },
-    { id: "weather", code: "3.17", titleEn: "Weather Forecasts", titleRu: "Метеосводки",
+    { id: "weather", course: "2", code: "3.17", titleEn: "Weather Forecasts", titleRu: "Метеосводки",
       base: "lessons/3-17/", dataPath: "lessons/3-17/data.js",
       pdf: "Weather_Forecasts_Tema_3-17.pdf", pptx: "Weather_Forecasts_Tema_3-17.pptx" },
-    { id: "port-communication", code: "3.18", titleEn: "Business Communication in Port", titleRu: "Деловое общение в порту",
+    { id: "port-communication", course: "2", code: "3.18", titleEn: "Business Communication in Port", titleRu: "Деловое общение в порту",
       base: "lessons/3-18/", dataPath: "lessons/3-18/data.js",
       pdf: "Business_Communication_in_Port_Tema_3-18.pdf", pptx: "Business_Communication_in_Port_Tema_3-18.pptx" },
-    { id: "correspondence", code: "3.19", titleEn: "Business Correspondence. Technical Documentation", titleRu: "Ведение деловой переписки. Техническая документация",
+    { id: "correspondence", course: "2", code: "3.19", titleEn: "Business Correspondence. Technical Documentation", titleRu: "Ведение деловой переписки. Техническая документация",
       base: "lessons/3-19/", dataPath: "lessons/3-19/data.js",
-      pdf: "Business_Correspondence_and_Technical_Documentation_Tema_3-19.pdf", pptx: "Business_Correspondence_and_Technical_Documentation_Tema_3-19.pptx" }
+      pdf: "Business_Correspondence_and_Technical_Documentation_Tema_3-19.pdf", pptx: "Business_Correspondence_and_Technical_Documentation_Tema_3-19.pptx" },
+    { id: "family-life", course: "1", code: "1.1", titleEn: "Family Life. Appearance and Character", titleRu: "Повседневная жизнь семьи. Внешность и характер членов семьи",
+      base: "lessons/oud-1-1/", dataPath: "lessons/oud-1-1/data.js",
+      pdf: "Family_Life_Tema_1-1.pdf", pptx: "Family_Life_Tema_1-1.pptx" },
+    { id: "youth-leisure", course: "1", code: "1.2", titleEn: "Youth and Leisure", titleRu: "Молодёжь в современном обществе. Досуг молодёжи, увлечения и интересы",
+      base: "lessons/oud-1-2/", dataPath: "lessons/oud-1-2/data.js",
+      pdf: "Youth_and_Leisure_Tema_1-2.pdf", pptx: "Youth_and_Leisure_Tema_1-2.pptx" },
+    { id: "housing", course: "1", code: "1.3", titleEn: "Housing in the City and the Country", titleRu: "Условия проживания в городской и сельской местности",
+      base: "lessons/oud-1-3/", dataPath: "lessons/oud-1-3/data.js",
+      pdf: "Housing_in_the_City_and_the_Country_Tema_1-3.pdf", pptx: "Housing_in_the_City_and_the_Country_Tema_1-3.pptx" },
+    { id: "shopping", course: "1", code: "1.4", titleEn: "Shopping: Clothes, Shoes and Food", titleRu: "Покупки: одежда, обувь и продукты питания",
+      base: "lessons/oud-1-4/", dataPath: "lessons/oud-1-4/data.js",
+      pdf: "Shopping_Clothes_Shoes_and_Food_Tema_1-4.pdf", pptx: "Shopping_Clothes_Shoes_and_Food_Tema_1-4.pptx" },
+    { id: "healthy-lifestyle", course: "1", code: "1.5", titleEn: "Healthy Lifestyle and Sport", titleRu: "Здоровый образ жизни и забота о здоровье: сбалансированное питание. Спорт",
+      base: "lessons/oud-1-5/", dataPath: "lessons/oud-1-5/data.js",
+      pdf: "Healthy_Lifestyle_and_Sport_Tema_1-5.pdf", pptx: "Healthy_Lifestyle_and_Sport_Tema_1-5.pptx" },
+    { id: "tourism", course: "1", code: "1.6", titleEn: "Tourism and Holidays", titleRu: "Туризм. Виды отдыха",
+      base: "lessons/oud-1-6/", dataPath: "lessons/oud-1-6/data.js",
+      pdf: "Tourism_and_Holidays_Tema_1-6.pdf", pptx: "Tourism_and_Holidays_Tema_1-6.pptx" },
+    { id: "english-speaking-country", course: "1", code: "1.7", titleEn: "Great Britain", titleRu: "Страна изучаемого языка",
+      base: "lessons/oud-1-7/", dataPath: "lessons/oud-1-7/data.js",
+      pdf: "Great_Britain_Tema_1-7.pdf", pptx: "Great_Britain_Tema_1-7.pptx" },
+    { id: "russia", course: "1", code: "1.8", titleEn: "Russia", titleRu: "Россия",
+      base: "lessons/oud-1-8/", dataPath: "lessons/oud-1-8/data.js",
+      pdf: "Russia_Tema_1-8.pdf", pptx: "Russia_Tema_1-8.pptx" },
+    { id: "people-and-nature", course: "1", code: "1.9", titleEn: "People and Nature", titleRu: "Человек и природа",
+      base: "lessons/oud-1-9/", dataPath: "lessons/oud-1-9/data.js",
+      pdf: "People_and_Nature_Tema_1-9.pdf", pptx: "People_and_Nature_Tema_1-9.pptx" },
+    { id: "navigator-profession", course: "1", code: "2.1", titleEn: "The Navigator's Profession", titleRu: "Профессия «Судоводитель». Занятие в Мореходном колледже. Роль иностранного языка в специальности",
+      base: "lessons/oud-2-1/", dataPath: "lessons/oud-2-1/data.js",
+      pdf: "The_Navigators_Profession_Tema_2-1.pdf", pptx: "The_Navigators_Profession_Tema_2-1.pptx" },
+    { id: "ships-crew", course: "1", code: "2.2", titleEn: "The Ship's Crew", titleRu: "Экипаж судна",
+      base: "lessons/oud-2-2/", dataPath: "lessons/oud-2-2/data.js",
+      pdf: "The_Ships_Crew_Tema_2-2.pdf", pptx: "The_Ships_Crew_Tema_2-2.pptx" },
+    { id: "visiting-a-ship", course: "1", code: "2.3", titleEn: "Visiting a Ship", titleRu: "Посещение судна",
+      base: "lessons/oud-2-3/", dataPath: "lessons/oud-2-3/data.js",
+      pdf: "Visiting_a_Ship_Tema_2-3.pdf", pptx: "Visiting_a_Ship_Tema_2-3.pptx" },
+    { id: "sea-training", course: "1", code: "2.4", titleEn: "Sea Training Practice", titleRu: "Плавательная практика",
+      base: "lessons/oud-2-4/", dataPath: "lessons/oud-2-4/data.js",
+      pdf: "Sea_Training_Practice_Tema_2-4.pdf", pptx: "Sea_Training_Practice_Tema_2-4.pptx" },
+    { id: "types-of-ships", course: "1", code: "2.5", titleEn: "Types of Ships", titleRu: "Типы судов",
+      base: "lessons/oud-2-5/", dataPath: "lessons/oud-2-5/data.js",
+      pdf: "Types_of_Ships_Tema_2-5.pdf", pptx: "Types_of_Ships_Tema_2-5.pptx" }
   ];
   function lessonById(id) {
     for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === id) return LESSONS[i];
@@ -308,7 +351,7 @@
   function slideHTML(n) {
     var t = D.topic;
     var ph = D.photos;
-    if (n === 1) return '<div class="slide-head"><div class="kicker">СГ.02 • Иностранный язык в профессиональной деятельности</div><h3>' + slideTitleHtml(t.titleEn) + '</h3></div>' +
+    if (n === 1) return '<div class="slide-head"><div class="kicker">' + esc(t.course || "") + '</div><h3>' + slideTitleHtml(t.titleEn) + '</h3></div>' +
       '<div class="slide-body"><p class="en"><b>' + esc(t.titleRu) + '.</b> Тема ' + esc(t.code) + ' • Специальность 26.02.03 Судовождение</p>' +
       '<img class="hero" src="' + photoURL(ph.hero[0]) + '" alt="' + esc(ph.hero[1]) + '">' +
       '<h3 style="margin-top:16px">Цели урока</h3><p class="en">' + D.goals.map(function (g, i) { return (i + 1) + '. ' + esc(g); }).join("<br>") + '</p></div>';
@@ -401,7 +444,21 @@
       "smcp": { pts: { "VHF radio": [120, 85], message: [360, 85], tug: [640, 85], ETA: [120, 215], anchor: [380, 215], distress: [640, 215] }, links: [["VHF radio", "message"], ["message", "tug"], ["tug", "ETA"], ["ETA", "anchor"], ["anchor", "distress"]] },
       "weather": { pts: { "weather forecast": [120, 85], wind: [360, 85], barometer: [640, 85], visibility: [120, 215], fog: [380, 215], storm: [640, 215] }, links: [["weather forecast", "wind"], ["wind", "barometer"], ["barometer", "visibility"], ["visibility", "fog"], ["fog", "storm"]] },
       "port-communication": { pts: { "notice of readiness": [120, 85], berth: [360, 85], agent: [640, 85], stevedore: [120, 215], laytime: [380, 215], "letter of protest": [640, 215] }, links: [["notice of readiness", "berth"], ["berth", "agent"], ["agent", "stevedore"], ["stevedore", "laytime"], ["laytime", "letter of protest"]] },
-      "correspondence": { pts: { enquiry: [120, 85], quotation: [360, 85], order: [640, 85], "letter of complaint": [120, 215], "letter of protest": [380, 215], manual: [640, 215] }, links: [["enquiry", "quotation"], ["quotation", "order"], ["order", "letter of complaint"], ["letter of complaint", "letter of protest"], ["letter of protest", "manual"]] }
+      "correspondence": { pts: { enquiry: [120, 85], quotation: [360, 85], order: [640, 85], "letter of complaint": [120, 215], "letter of protest": [380, 215], manual: [640, 215] }, links: [["enquiry", "quotation"], ["quotation", "order"], ["order", "letter of complaint"], ["letter of complaint", "letter of protest"], ["letter of protest", "manual"]] },
+      "family-life": { pts: { parents: [120, 85], mother: [360, 85], father: [640, 85], sister: [120, 215], brother: [380, 215], character: [640, 215] }, links: [["parents", "mother"], ["mother", "father"], ["father", "sister"], ["sister", "brother"], ["brother", "character"]] },
+      "youth-leisure": { pts: { friends: [120, 85], hobby: [360, 85], music: [640, 85], sport: [120, 215], cinema: [380, 215], "free time": [640, 215] }, links: [["friends", "hobby"], ["hobby", "music"], ["music", "sport"], ["sport", "cinema"], ["cinema", "free time"]] },
+      "housing": { pts: { city: [120, 85], village: [360, 85], flat: [640, 85], house: [120, 215], street: [380, 215], neighbours: [640, 215] }, links: [["city", "village"], ["village", "flat"], ["flat", "house"], ["house", "street"], ["street", "neighbours"]] },
+      "shopping": { pts: { shop: [120, 85], clothes: [360, 85], shoes: [640, 85], food: [120, 215], price: [380, 215], market: [640, 215] }, links: [["shop", "clothes"], ["clothes", "shoes"], ["shoes", "food"], ["food", "price"], ["price", "market"]] },
+      "healthy-lifestyle": { pts: { health: [120, 85], food: [360, 85], sport: [640, 85], sleep: [120, 215], doctor: [380, 215], exercise: [640, 215] }, links: [["health", "food"], ["food", "sport"], ["sport", "sleep"], ["sleep", "doctor"], ["doctor", "exercise"]] },
+      "tourism": { pts: { travel: [120, 85], hotel: [360, 85], beach: [640, 85], mountains: [120, 215], tour: [380, 215], holiday: [640, 215] }, links: [["travel", "hotel"], ["hotel", "beach"], ["beach", "mountains"], ["mountains", "tour"], ["tour", "holiday"]] },
+      "english-speaking-country": { pts: { London: [120, 85], Thames: [360, 85], museum: [640, 85], university: [120, 215], capital: [380, 215], tradition: [640, 215] }, links: [["London", "Thames"], ["Thames", "museum"], ["museum", "university"], ["university", "capital"], ["capital", "tradition"]] },
+      "russia": { pts: { Moscow: [120, 85], Volga: [360, 85], Astrakhan: [640, 85], "Caspian Sea": [120, 215], capital: [380, 215], history: [640, 215] }, links: [["Moscow", "Volga"], ["Volga", "Astrakhan"], ["Astrakhan", "Caspian Sea"], ["Caspian Sea", "capital"], ["capital", "history"]] },
+      "people-and-nature": { pts: { nature: [120, 85], river: [360, 85], forest: [640, 85], air: [120, 215], animals: [380, 215], protection: [640, 215] }, links: [["nature", "river"], ["river", "forest"], ["forest", "air"], ["air", "animals"], ["animals", "protection"]] },
+      "navigator-profession": { pts: { navigator: [120, 85], college: [360, 85], navigation: [640, 85], English: [120, 215], cadet: [380, 215], profession: [640, 215] }, links: [["navigator", "college"], ["college", "navigation"], ["navigation", "English"], ["English", "cadet"], ["cadet", "profession"]] },
+      "ships-crew": { pts: { master: [120, 85], "chief officer": [360, 85], engineer: [640, 85], cook: [120, 215], bosun: [380, 215], crew: [640, 215] }, links: [["master", "chief officer"], ["chief officer", "engineer"], ["engineer", "cook"], ["cook", "bosun"], ["bosun", "crew"]] },
+      "visiting-a-ship": { pts: { gangway: [120, 85], permission: [360, 85], bridge: [640, 85], "engine room": [120, 215], logbook: [380, 215], safety: [640, 215] }, links: [["gangway", "permission"], ["permission", "bridge"], ["bridge", "engine room"], ["engine room", "logbook"], ["logbook", "safety"]] },
+      "sea-training": { pts: { practice: [120, 85], mentor: [360, 85], watch: [640, 85], logbook: [120, 215], report: [380, 215], certificate: [640, 215] }, links: [["practice", "mentor"], ["mentor", "watch"], ["watch", "logbook"], ["logbook", "report"], ["report", "certificate"]] },
+      "types-of-ships": { pts: { tanker: [120, 85], "bulk carrier": [360, 85], "container ship": [640, 85], "passenger ship": [120, 215], tug: [380, 215], "fishing vessel": [640, 215] }, links: [["tanker", "bulk carrier"], ["bulk carrier", "container ship"], ["container ship", "passenger ship"], ["passenger ship", "tug"], ["tug", "fishing vessel"]] }
     };
     var cfg = configs[D.topic.id] || { pts: ship, links: [] };
     var pts = cfg.pts;
@@ -452,8 +509,11 @@
   /* ---------- home ---------- */
   function renderHome() {
     stopProgressTimer();
-    D = PILOT_DATA; CUR = LESSONS[0];
-    var first = LESSONS[0];
+    D = PILOT_DATA;
+    var firstCourse = LESSONS.filter(function (L) { return L.course === "1"; });
+    var secondCourse = LESSONS.filter(function (L) { return L.course === "2"; });
+    var first = firstCourse[0] || LESSONS[0];
+    CUR = first;
     var activeCodes = LESSONS.map(function (L) { return L.code + " "; });
     var soonRows = "";
     (PILOT_DATA.topicsSoon || []).forEach(function (g) {
@@ -462,22 +522,31 @@
         soonRows += '<tr><td data-label="тема">' + esc(it) + '</td><td data-label="статус"><span class="muted">скоро</span></td></tr>';
       });
     });
-    var activeRows = LESSONS.map(function (L) {
-      return '<tr class="active-row"><td data-label="тема"><b>Тема ' + esc(L.code) + ' — ' + esc(L.titleEn) + '</b><br><span class="muted">' + esc(L.titleRu) + ' · СГ.02 Иностранный язык в профессиональной деятельности</span></td>' +
-        '<td data-label="статус"><a href="#/lesson/' + esc(L.id) + '">открыть урок →</a></td></tr>';
-    }).join("");
+    function lessonRows(list, discipline) {
+      return list.map(function (L) {
+        return '<tr class="active-row"><td data-label="тема"><b>Тема ' + esc(L.code) + ' — ' + esc(L.titleEn) + '</b><br><span class="muted">' + esc(L.titleRu) + ' · ' + esc(discipline) + '</span></td>' +
+          '<td data-label="статус"><a href="#/lesson/' + esc(L.id) + '">открыть урок →</a></td></tr>';
+      }).join("");
+    }
+    var firstRows = lessonRows(firstCourse, "ОУД.06 Иностранный язык");
+    var secondRows = lessonRows(secondCourse, "СГ.02 Иностранный язык в профессиональной деятельности");
     app.innerHTML =
-      '<section class="hero"><div class="hero-panel"><span class="kicker">готовые уроки · сг.02</span>' +
+      '<section class="hero"><div class="hero-panel"><span class="kicker">готовые уроки · 1 и 2 курс</span>' +
       '<h2>maritime english</h2>' +
       '<p>Готовые уроки по темам программы: слайды, вокабуляр с озвучкой, текст с озвучкой.</p>' +
-      '<p class="hero-links"><a class="hero-link" href="#/lesson/' + esc(first.id) + '">открыть урок ' + esc(first.code) + ' →</a>' +
+      '<p class="hero-links"><a class="hero-link" href="#/lesson/' + esc(first.id) + '">открыть урок ' + esc(first.code) + ' · 1 курс →</a>' +
       '<a class="hero-link dim dl-btn" href="' + esc((first.base || "") + "files/" + first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
-      '<p class="hero-meta">СГ.02 · 26.02.03 Судовождение</p></div>' +
+      '<p class="hero-meta">ОУД.06 · СГ.02 · 26.02.03 Судовождение</p></div>' +
       '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
-      '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем</span><h2>все темы программы</h2>' +
+      '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем · оуд.06 иностранный язык</span><h2>1 курс</h2>' +
       '</div>' +
       '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
-      activeRows + soonRows +
+      firstRows +
+      '</tbody></table></section>' +
+      '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем · сг.02 иностранный язык в профессиональной деятельности</span><h2>2 курс</h2>' +
+      '</div>' +
+      '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
+      secondRows + soonRows +
       '</tbody></table></section>';
     checkDownloads();
   }
