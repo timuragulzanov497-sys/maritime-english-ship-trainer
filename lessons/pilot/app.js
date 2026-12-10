@@ -534,13 +534,19 @@
     }
     var firstRows = lessonRows(firstCourse, "ОУД.06 Иностранный язык");
     var secondRows = lessonRows(secondCourse, "СГ.02 Иностранный язык в профессиональной деятельности");
+    function topicsWord(n) {
+      var d = n % 10, h = n % 100;
+      if (d === 1 && h !== 11) return "тема";
+      if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return "темы";
+      return "тем";
+    }
     function deptSection(key, kicker, title, count, rows) {
       var open = !!openDept[key];
       return '<section class="log-section course-dept">' +
         '<button type="button" class="dept-head" data-dept="' + key + '" aria-expanded="' + (open ? "true" : "false") + '">' +
         '<span class="dept-main"><span class="kicker">' + esc(kicker) + '</span>' +
         '<span class="dept-title">' + esc(title) + '</span>' +
-        '<span class="dept-count">' + count + ' тем</span></span>' +
+        '<span class="dept-count">' + count + ' ' + topicsWord(count) + '</span></span>' +
         '<span class="dept-chevron" aria-hidden="true">▸</span></button>' +
         '<div class="dept-body"' + (open ? "" : " hidden") + '>' +
         '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
