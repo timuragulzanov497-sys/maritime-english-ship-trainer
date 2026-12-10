@@ -783,8 +783,20 @@
       document.getElementById("qr").innerHTML = '<p class="muted">QR-код не построился, используйте ссылку и код выше.</p>';
     }
     document.getElementById("refreshGrades").onclick = function () { loadGrades(); loadProgress(); };
+    var finishArmed = false, finishTimer = null;
     document.getElementById("finishLesson").onclick = function () {
-      if (!confirm("Завершить урок? Сессия " + curSession + " и все оценки будут удалены.")) return;
+      var btn = this;
+      if (!finishArmed) {
+        finishArmed = true;
+        btn.textContent = "Точно завершить? Нажми ещё раз";
+        finishTimer = setTimeout(function () {
+          finishArmed = false;
+          btn.textContent = "Завершить урок";
+        }, 4000);
+        return;
+      }
+      clearTimeout(finishTimer);
+      finishArmed = false;
       stopProgressTimer();
       Backend.finishSession(curSession).then(function () {
         curSession = null;
