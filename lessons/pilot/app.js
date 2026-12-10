@@ -557,8 +557,6 @@
       '<section class="hero"><div class="hero-panel"><span class="kicker">готовые уроки · 1 и 2 курс</span>' +
       '<h2>maritime english</h2>' +
       '<p>Готовые уроки по темам программы: слайды, вокабуляр с озвучкой, текст с озвучкой.</p>' +
-      '<p class="hero-links"><a class="hero-link" href="#/lesson/' + esc(first.id) + '">открыть урок ' + esc(first.code) + ' · 1 курс →</a>' +
-      '<a class="hero-link dim dl-btn" href="' + esc((first.base || "") + "files/" + first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
       '<p class="hero-meta">ОУД.06 · СГ.02 · 26.02.03 Судовождение</p></div>' +
       '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
       deptSection("1", "журнал тем · оуд.06 иностранный язык", "1 курс", firstCourse.length, firstRows) +
@@ -571,7 +569,6 @@
         btn.nextElementSibling.hidden = !openDept[key];
       });
     });
-    checkDownloads();
   }
 
   /* Teacher-only answer key (lesson page only — never rendered on the
