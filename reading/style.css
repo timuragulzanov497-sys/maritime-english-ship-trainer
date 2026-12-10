@@ -76,6 +76,13 @@ h2 {
 .dept-chevron { color: #B23A25; font-size: 20px; flex: none; transition: transform .2s ease; }
 .dept[open] .dept-chevron { transform: rotate(90deg); }
 .dept .lesson-list { margin-top: 10px; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dept summary, .back { transition: background-color .18s ease; }
+.dept[open] .lesson-list { animation: rise .3s ease both; }
+.lesson-list li { transition: background-color .15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 .text p { margin: 0 0 18px; }
 .back {
   display: inline-block;

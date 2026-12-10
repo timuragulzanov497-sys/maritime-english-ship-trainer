@@ -117,7 +117,7 @@ section { margin-bottom: 56px; }
 .log-table tr:last-child td { border-bottom: 1px solid var(--ink); }
 .log-table tbody tr:hover td { background: var(--surface); }
 .log-table tr.active-row td { background: var(--surface); }
-.log-table tr.active-row td:first-child { box-shadow: inset 4px 0 0 var(--red); padding-left: 12px; }
+.log-table tr.active-row td:first-child { padding-left: 12px; }
 .log-table td b { font-weight: 600; }
 .log-sem td {
   font-family: "Martian Mono", monospace; font-size: 12px; letter-spacing: 1.5px;
@@ -372,4 +372,44 @@ body.student-mode .task .play-btn { width: 56px; height: 56px; font-size: 20px; 
 body.student-mode .task select option.used-opt { color: var(--muted); }
 @media (max-width: 768px) {
   body.student-mode #stSubmit { display: block; width: 100%; }
+}
+
+/* motion: state changes ease instead of snapping; styling unchanged */
+html { scroll-behavior: smooth; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.hero, .course-dept { animation: rise .35s ease both; }
+.course-dept:nth-of-type(2) { animation-delay: .05s; }
+.course-dept:nth-of-type(3) { animation-delay: .1s; }
+.dept-head { transition: background-color .18s ease; }
+.dept-body { animation: rise .3s ease both; }
+.log-table td { transition: background-color .15s ease; }
+.btn { transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .1s ease; }
+.btn:active { transform: translateY(1px); }
+.play-btn { transition: background-color .15s ease, color .15s ease, transform .1s ease; }
+.play-btn:active { transform: scale(.95); }
+.slide-page { animation: fade .3s ease both; }
+.vrow { transition: background-color .15s ease; }
+.vrow:not(.vhead):hover { background: var(--surface); }
+input[type=text], select { transition: border-color .15s ease; }
+input[type=text]:focus, select:focus { border-color: var(--ink); }
+.progress > div { transition: width .45s ease; }
+.card { animation: rise .35s ease both; }
+.task { animation: rise .4s ease both; }
+#studentBox .task:nth-of-type(3) { animation-delay: .05s; }
+#studentBox .task:nth-of-type(4) { animation-delay: .1s; }
+#studentBox .task:nth-of-type(5) { animation-delay: .15s; }
+#studentBox .task:nth-of-type(6) { animation-delay: .2s; }
+#studentBox .task:nth-of-type(7) { animation-delay: .25s; }
+#studentBox .task:nth-of-type(8) { animation-delay: .3s; }
+#studentBox .task:nth-of-type(9) { animation-delay: .35s; }
+.tf-row, .match-row, .quiz-q { transition: background-color .35s ease; }
+.task label { border-radius: 4px; transition: background-color .15s ease; }
+.task label:hover { background: var(--surface); }
+.task label:has(> input[type="radio"]:checked) { background: var(--surface); }
+.diagram .hot circle { transition: fill .2s ease, stroke .15s ease, stroke-width .15s ease; }
+.diagram .hot:hover circle { stroke: var(--red); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
 }

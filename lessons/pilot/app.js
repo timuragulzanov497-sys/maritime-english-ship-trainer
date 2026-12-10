@@ -1027,7 +1027,7 @@
       '<div class="task"><h3>5. Квиз — выбери ответ — 4 балла</h3>' + quiz + '</div>' +
       '<div class="task"><h3>6. Логбук — выбери слово — 4 балла</h3>' +
       '<p><b>' + esc(lb.heading) + '</b></p>' +
-      '<div id="logText" style="font-family:\'Martian Mono\',monospace;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--red);padding:20px;border-radius:4px;line-height:2.1">' + lbParts + '</div></div>' +
+      '<div id="logText" style="font-family:\'Martian Mono\',monospace;background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:4px;line-height:2.1">' + lbParts + '</div></div>' +
       feBlock + listenBlock +
       '<p><button class="btn gold" id="stSubmit">Отправить результат</button></p>' +
       '<p class="muted">Баллы считаются один раз — при отправке. Можно отправить, даже если ответил не на всё: без ответа — 0 баллов за задание. После отправки результат уйдёт преподавателю. Вернуться и исправить уже нельзя.</p>';
