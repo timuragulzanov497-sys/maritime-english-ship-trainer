@@ -557,7 +557,8 @@
       '<section class="hero"><div class="hero-panel"><span class="kicker">готовые уроки · 1 и 2 курс</span>' +
       '<h2>maritime english</h2>' +
       '<p>Готовые уроки по темам программы: слайды, вокабуляр с озвучкой, текст с озвучкой.</p>' +
-      '<p class="hero-meta">ОУД.06 · СГ.02 · 26.02.03 Судовождение</p></div>' +
+      '<p class="hero-meta">ОУД.06 · СГ.02 · 26.02.03 Судовождение</p>' +
+      '<div class="hero-author">Автор-составитель: Нечаева Екатерина Юрьевна, КАМРТ ВГУВТ</div></div>' +
       '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
       deptSection("1", "журнал тем · оуд.06 иностранный язык", "1 курс", firstCourse.length, firstRows) +
       deptSection("2", "журнал тем · сг.02 иностранный язык в профессиональной деятельности", "2 курс", secondCourse.length, secondRows + soonRows);
