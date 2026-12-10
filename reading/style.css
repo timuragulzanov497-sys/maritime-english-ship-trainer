@@ -59,6 +59,23 @@ h2 {
   margin-right: 10px;
 }
 .lesson-list .ru { color: #555E6B; font-size: 15px; }
+.dept { margin-bottom: 18px; }
+.dept summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: #EAE6DB; border: 1px solid #0F2340; border-radius: 4px;
+  padding: 16px 18px; cursor: pointer; list-style: none;
+}
+.dept summary::-webkit-details-marker { display: none; }
+.dept summary:hover { background: #F6F4EE; }
+.dept-main { display: flex; flex-direction: column; }
+.dept-title {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 22px; font-weight: bold; line-height: 1.25; text-transform: lowercase;
+}
+.dept-sub { color: #555E6B; font-size: 14px; margin-top: 4px; }
+.dept-chevron { color: #B23A25; font-size: 20px; flex: none; transition: transform .2s ease; }
+.dept[open] .dept-chevron { transform: rotate(90deg); }
+.dept .lesson-list { margin-top: 10px; }
 .text p { margin: 0 0 18px; }
 .back {
   display: inline-block;

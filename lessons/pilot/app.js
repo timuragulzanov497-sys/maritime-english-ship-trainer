@@ -507,6 +507,10 @@
   }
 
   /* ---------- home ---------- */
+  /* Home page course departments: both collapsed by default so the page
+     stays short; state survives re-renders within the session. */
+  var openDept = { "1": false, "2": false };
+
   function renderHome() {
     stopProgressTimer();
     D = PILOT_DATA;
@@ -530,6 +534,19 @@
     }
     var firstRows = lessonRows(firstCourse, "ОУД.06 Иностранный язык");
     var secondRows = lessonRows(secondCourse, "СГ.02 Иностранный язык в профессиональной деятельности");
+    function deptSection(key, kicker, title, count, rows) {
+      var open = !!openDept[key];
+      return '<section class="log-section course-dept">' +
+        '<button type="button" class="dept-head" data-dept="' + key + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="dept-main"><span class="kicker">' + esc(kicker) + '</span>' +
+        '<span class="dept-title">' + esc(title) + '</span>' +
+        '<span class="dept-count">' + count + ' тем</span></span>' +
+        '<span class="dept-chevron" aria-hidden="true">▸</span></button>' +
+        '<div class="dept-body"' + (open ? "" : " hidden") + '>' +
+        '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
+        rows +
+        '</tbody></table></div></section>';
+    }
     app.innerHTML =
       '<section class="hero"><div class="hero-panel"><span class="kicker">готовые уроки · 1 и 2 курс</span>' +
       '<h2>maritime english</h2>' +
@@ -538,16 +555,16 @@
       '<a class="hero-link dim dl-btn" href="' + esc((first.base || "") + "files/" + first.pdf) + '">скачать pdf · 8 слайдов</a><span class="muted dl-note" style="display:none">PDF — в папке pres/ проекта.</span></p>' +
       '<p class="hero-meta">ОУД.06 · СГ.02 · 26.02.03 Судовождение</p></div>' +
       '<figure class="hero-photo"><img src="' + photoURL('container-ship.jpg') + '" alt="Container ship in port"><figcaption>container ship — контейнеровоз</figcaption></figure></section>' +
-      '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем · оуд.06 иностранный язык</span><h2>1 курс</h2>' +
-      '</div>' +
-      '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
-      firstRows +
-      '</tbody></table></section>' +
-      '<section class="log-section"><div class="section-head"><span class="kicker">журнал тем · сг.02 иностранный язык в профессиональной деятельности</span><h2>2 курс</h2>' +
-      '</div>' +
-      '<table class="log-table"><thead><tr><th>тема</th><th>статус</th></tr></thead><tbody>' +
-      secondRows + soonRows +
-      '</tbody></table></section>';
+      deptSection("1", "журнал тем · оуд.06 иностранный язык", "1 курс", firstCourse.length, firstRows) +
+      deptSection("2", "журнал тем · сг.02 иностранный язык в профессиональной деятельности", "2 курс", secondCourse.length, secondRows + soonRows);
+    app.querySelectorAll(".dept-head").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-dept");
+        openDept[key] = !openDept[key];
+        btn.setAttribute("aria-expanded", openDept[key] ? "true" : "false");
+        btn.nextElementSibling.hidden = !openDept[key];
+      });
+    });
     checkDownloads();
   }
 

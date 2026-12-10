@@ -119,6 +119,26 @@ section { margin-bottom: 56px; }
   padding: 10px 12px;
 }
 .log-note { border-top: 1px solid var(--line); padding-top: 20px; }
+
+/* course departments on the home page: tap a course, its topics unfold */
+.course-dept { margin-bottom: 18px; }
+.dept-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--ink); border-radius: 4px;
+  padding: 18px 20px; font: inherit; color: inherit;
+}
+.dept-head:hover { background: var(--paper); }
+.dept-main { display: flex; flex-direction: column; }
+.dept-main .kicker { margin-bottom: 6px; }
+.dept-title {
+  font-family: "Martian Mono", "Courier New", monospace;
+  font-size: 26px; font-weight: 800; line-height: 1.25; text-transform: lowercase;
+}
+.dept-count { color: var(--muted); font-size: 15px; margin-top: 4px; }
+.dept-chevron { font-size: 22px; color: var(--red); flex: none; transition: transform .2s ease; }
+.dept-head[aria-expanded="true"] .dept-chevron { transform: rotate(90deg); }
+.dept-body { margin-top: 18px; }
 .log-note summary { font-size: 14px; font-weight: 600; cursor: pointer; }
 .log-note details p { font-size: 18px; }
 
