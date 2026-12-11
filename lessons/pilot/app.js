@@ -396,7 +396,9 @@
   function vocabRows(a, b) {
     return D.vocab.slice(a, b).map(function (v, i) {
       var num = ("0" + (a + i + 1)).slice(-2);
-      return '<div class="vrow"><span class="vnum">' + num + '</span><b class="ven">' + esc(v.en) + '</b><span class="vru">' + esc(v.ru) + '</span>' +
+      return '<div class="vrow"><span class="vnum">' + num + '</span><span class="vcell"><b class="ven">' + esc(v.en) + '</b>' +
+        (v.tr ? '<span class="vtr">' + esc(v.tr) + '</span>' : '') +
+        (v.def ? '<span class="vdef">' + esc(v.def) + '</span>' : '') + '</span><span class="vru">' + esc(v.ru) + '</span>' +
         '<button class="play-btn" data-audio="' + esc(res(v.audio)) + '" data-word="' + esc(v.en) + '" aria-label="Listen: ' + esc(v.en) + '">▶</button></div>';
     }).join("");
   }
@@ -635,6 +637,7 @@
       '<section class="spread wide-side"><figure class="spread-photo"><img src="' + photoURL(ph.vocabSide[0]) + '" alt="' + esc(ph.vocabSide[1]) + '"><figcaption>' + esc(ph.vocabSide[1]) + '</figcaption></figure>' +
       '<div><div class="section-head"><span class="kicker">вокабуляр</span><h2>16 слов</h2>' +
       '</div>' +
+      '<p><button class="btn ghost small" id="playAllVocab">▶ Прослушать все слова</button></p>' +
       '<div class="vocab-log"><div class="vrow vhead"><span>№</span><span>слово</span><span>перевод</span><span>слушать</span></div>' +
       vocabRows(0, 16) + '</div></div></section>' +
       '<section><div class="section-head"><span class="kicker">текст урока</span><h2>' + esc(t.titleEn.toLowerCase()) + '</h2></div>' +
@@ -667,6 +670,30 @@
     document.querySelectorAll(".play-btn").forEach(function (b) {
       b.onclick = function () { playAudio(b.getAttribute("data-audio"), b, b.getAttribute("data-word")); };
     });
+    /* Play all 16 vocab words in order, highlighting the current row. */
+    var playAllBtn = document.getElementById("playAllVocab");
+    if (playAllBtn) playAllBtn.onclick = function () {
+      if (playAllBtn.disabled) return;
+      var rows = Array.prototype.slice.call(document.querySelectorAll(".vocab-log .vrow:not(.vhead)"));
+      var i = 0;
+      playAllBtn.disabled = true;
+      playAllBtn.textContent = "❚❚ Играет…";
+      function next() {
+        rows.forEach(function (r) { r.classList.remove("playing"); });
+        if (i >= D.vocab.length || i >= rows.length) {
+          playAllBtn.disabled = false;
+          playAllBtn.textContent = "▶ Прослушать все слова";
+          return;
+        }
+        rows[i].classList.add("playing");
+        var a = new Audio(res(D.vocab[i].audio));
+        i++;
+        a.onended = next;
+        a.onerror = next;
+        a.play().catch(next);
+      }
+      next();
+    };
     var fa = document.getElementById("fullAudio");
     if (fa) {
       fa.addEventListener("error", function () {
@@ -1013,9 +1040,9 @@
             return '<label><input type="radio" name="fe' + orig + '" value="' + oi + '"> ' + esc(it.options[oi]) + '</label>';
           }).join("") + '</div>';
       }).join("");
-      feBlock = '<div class="task"><h3>7. Найди ошибку — 3 балла</h3>' + fe + '</div>';
+      feBlock = '<div class="task"><h3>7. Найди ошибку — 3 балла</h3><p class="task-ru">Прочитай предложение и выбери правильный вариант.</p>' + fe + '</div>';
     }
-    var listenBlock = '<div class="task"><h3>8. Послушай и выбери — 3 балла</h3>' +
+    var listenBlock = '<div class="task"><h3>8. Послушай и выбери — 3 балла</h3><p class="task-ru">Нажми ▶, послушай слово и выбери его из вариантов.</p>' +
       att.listen.map(function (item, k) {
         var v = TD().vocab[item.wordIdx];
         return '<div class="quiz-q" data-listen-row="' + k + '"><b>' + (k + 1) + '. Послушай и выбери слово, которое звучит: </b>' +
@@ -1027,17 +1054,17 @@
     box.innerHTML =
       '<div class="progress"><div id="taskProg" style="width:0%"></div></div>' +
       '<p class="muted" id="taskProgLabel">0 из ' + tk.maxScore + '</p>' +
-      '<div class="task"><h3>1. True or False? — 6 баллов</h3>' + tf + '</div>' +
-      '<div class="task"><h3>2. Сопоставь слово и значение — 6 баллов</h3>' + match + '</div>' +
-      '<div class="task"><h3>3. ' + esc(diag.title || "Ключевые понятия") + ' — 6 баллов</h3>' +
+      '<div class="task"><h3>1. True or False? — 6 баллов</h3><p class="task-ru">Прочитай утверждение и выбери True (верно) или False (неверно).</p>' + tf + '</div>' +
+      '<div class="task"><h3>2. Сопоставь слово и значение — 6 баллов</h3><p class="task-ru">Выбери для каждого слова его значение из списка.</p>' + match + '</div>' +
+      '<div class="task"><h3>3. ' + esc(diag.title || "Ключевые понятия") + ' — 6 баллов</h3><p class="task-ru">Нажми на маркер на схеме, потом выбери слово в списке.</p>' +
       '<div id="diagBox">' + topicSVG(true, diag.markers) + '</div>' +
       '<p id="diagLabel"><b>Выбери маркер на схеме, потом слово в списке — ответ запишется сразу.</b></p>' +
       '<p><select id="diagTerm"><option value="">— выбери слово —</option>' +
       att.diagOptOrder.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select></p>' +
       '<div id="diagList">' + diagList + '</div></div>' +
-      '<div class="task"><h3>4. Заполни пропуски — 4 балла</h3>' + gaps + '</div>' +
-      '<div class="task"><h3>5. Квиз — выбери ответ — 4 балла</h3>' + quiz + '</div>' +
-      '<div class="task"><h3>6. Логбук — выбери слово — 4 балла</h3>' +
+      '<div class="task"><h3>4. Заполни пропуски — 4 балла</h3><p class="task-ru">Выбери слово для каждого пропуска.</p>' + gaps + '</div>' +
+      '<div class="task"><h3>5. Квиз — выбери ответ — 4 балла</h3><p class="task-ru">Прочитай вопрос и выбери правильный ответ.</p>' + quiz + '</div>' +
+      '<div class="task"><h3>6. Логбук — выбери слово — 4 балла</h3><p class="task-ru">Выбери слово для каждого пропуска в записи.</p>' +
       '<p><b>' + esc(lb.heading) + '</b></p>' +
       '<div id="logText" style="font-family:\'Martian Mono\',monospace;background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:4px;line-height:2.1">' + lbParts + '</div></div>' +
       feBlock + listenBlock +

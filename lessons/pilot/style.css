@@ -413,3 +413,12 @@ input[type=text]:focus, select:focus { border-color: var(--ink); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* tasks like the reference trainer: written instructions, rich vocab rows */
+.task-ru { color: var(--muted); font-size: 17px; margin: 0 0 12px; }
+.task { transition: border-color .18s ease; }
+.task:hover { border-color: var(--ink); }
+.vcell { display: flex; flex-direction: column; gap: 2px; }
+.vtr { font-family: "Martian Mono", monospace; font-size: 13px; color: var(--muted); }
+.vdef { font-size: 15px; font-style: italic; color: var(--muted); line-height: 1.4; }
+.vrow.playing { background: var(--surface); }
