@@ -2,6 +2,14 @@ name = "me-lessons-sessions"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
+[vars]
+ALLOWED_ORIGINS = "https://maritime-english-ship-trainer.vercel.app,https://maritime-english-lessons.pages.dev"
+
+[[ratelimits]]
+name = "API_RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
 [[kv_namespaces]]
 binding = "ME_SESSIONS"
 # Create the namespace first (needs Cloudflare login):

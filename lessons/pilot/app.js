@@ -162,16 +162,24 @@
   var D = PILOT_DATA;   /* active lesson data */
   var CUR = LESSONS[0]; /* active lesson registry entry */
   var app = document.getElementById("app");
+  var lessonLoad = 0;
+  app.addEventListener('error', function (event) {
+    var img = event.target;
+    if (img.tagName !== 'IMG' || img.dataset.fallback) return;
+    img.dataset.fallback = 'true';
+    img.src = 'assets/image-unavailable.svg';
+  }, true);
 
   function setLesson(L, data) {
     CUR = L; D = data; D._base = L.base;
   }
   function loadLesson(id, cb) {
+    var ticket = ++lessonLoad;
     var L = lessonById(id);
     if (lessonCache[id]) { setLesson(L, lessonCache[id]); cb(); return; }
     var s = document.createElement("script");
     s.src = L.dataPath;
-    s.onload = function () { lessonCache[id] = window.ME_DATA; setLesson(L, window.ME_DATA); cb(); };
+    s.onload = function () { lessonCache[id] = window.ME_DATA; if (ticket !== lessonLoad) return; setLesson(L, window.ME_DATA); cb(); };
     s.onerror = function () { alert("Не удалось загрузить урок " + L.code + "."); };
     document.head.appendChild(s);
   }
@@ -186,7 +194,7 @@
      git deploy yet). */
   function photoURL(file) {
     var remote = (D.photoRemote || {})[file];
-    if (remote && /\.(vercel\.app|pages\.dev)$/.test(location.hostname)) return remote;
+    if (remote) return remote;
     return res("assets/" + file);
   }
   /* Speech fallback: if an mp3 file is missing (e.g. the Vercel deploy without
@@ -238,8 +246,11 @@
     mode: function () { return isLive() ? "live" : "demo"; },
     createSession: function (topic) {
       if (isLive()) {
-        return fetch(apiBase() + "/api/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: topic }) })
-          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+        var secret = prompt('Введите ключ преподавателя для создания урока:');
+        if (!secret) return Promise.reject(new Error('Ключ преподавателя не введён'));
+        return fetch(apiBase() + "/api/session", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + secret }, body: JSON.stringify({ topic: topic }) })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (s) { localStorage.setItem('me_teacher_' + s.code, s.teacherToken); return s; });
       }
       return new Promise(function (res) {
         var code = genCode(), ss = demoSessions();
@@ -273,7 +284,7 @@
     },
     listResults: function (code) {
       if (isLive()) {
-        return fetch(apiBase() + "/api/session/" + code + "/results").then(function (r) {
+        return fetch(apiBase() + "/api/session/" + code + "/results", {headers: teacherHeaders(code)}).then(function (r) {
           if (!r.ok) throw new Error("HTTP " + r.status); return r.json();
         });
       }
@@ -299,7 +310,7 @@
     },
     listProgress: function (code) {
       if (isLive()) {
-        return fetch(apiBase() + "/api/session/" + code + "/progress").then(function (r) {
+        return fetch(apiBase() + "/api/session/" + code + "/progress", {headers: teacherHeaders(code)}).then(function (r) {
           if (!r.ok) throw new Error("HTTP " + r.status); return r.json();
         });
       }
@@ -307,7 +318,7 @@
     },
     finishSession: function (code) {
       if (isLive()) {
-        return fetch(apiBase() + "/api/session/" + code, { method: "DELETE" }).then(function (r) {
+        return fetch(apiBase() + "/api/session/" + code, { method: "DELETE", headers: teacherHeaders(code) }).then(function (r) {
           if (!r.ok && r.status !== 404) throw new Error("HTTP " + r.status); return { ok: true };
         });
       }
@@ -776,6 +787,7 @@
     document.getElementById("prevSlide").onclick = function () { showSlide(curSlide - 1); };
     document.getElementById("nextSlide").onclick = function () { showSlide(curSlide + 1); };
   }
+  function teacherHeaders(code) { return {Authorization: 'Bearer ' + (localStorage.getItem('me_teacher_' + code) || '')}; }
   function studentURL(code) {
     return location.href.split("#")[0] + "#/student/" + code;
   }
@@ -826,11 +838,16 @@
       finishArmed = false;
       stopProgressTimer();
       Backend.finishSession(curSession).then(function () {
+        localStorage.removeItem('me_teacher_' + curSession);
         curSession = null;
         try { localStorage.removeItem("me_last_session"); } catch (e) {}
         document.getElementById("sessionBox").innerHTML = '<p class="muted">Урок завершён, сессия удалена.</p>';
         var b = document.getElementById("startSession");
         b.disabled = false; b.textContent = "Начать задания — создать сессию и QR-код";
+      }).catch(function (e) {
+        btn.textContent = 'Завершить урок';
+        alert('Не удалось завершить урок: ' + e.message);
+        progressTimer = setInterval(loadProgress, 15000);
       });
     };
     loadGrades();
@@ -912,6 +929,7 @@
         st = { code: code, surname: "", group: "", startedAt: null, submitted: false,
           data: D, /* lesson data captured at task start; scoring/feedback use this, never window.ME_DATA */
           diagramSelected: null, diagramAns: {},
+          listen: sess.listen || null,
           att: null /* per-attempt shuffle map, built in renderTasks */ };
         box.innerHTML = '<div class="card"><h2>Кто проходит задания?</h2>' +
           (isLive() ? "" : '<p class="demo-note"><b>ДЕМО-РЕЖИМ.</b> Результаты сохраняются только в этом браузере (демо). На уроке с бэкендом они уйдут преподавателю.</p>') +
@@ -986,7 +1004,7 @@
     /* Listen-and-choose: 3 random words from the lesson's 16 vocab entries;
        each item plays that word's own mp3, options = the word + 2 random
        distractors from the same vocab list. No data.js entry needed. */
-    shuffledIdx(TD().vocab.length).slice(0, 3).forEach(function (wi) {
+    (st.listen || shuffledIdx(TD().vocab.length).slice(0, 3)).forEach(function (wi) {
       var distract = shuffledIdx(TD().vocab.length).filter(function (x) { return x !== wi; }).slice(0, 2);
       att.listen.push({ wordIdx: wi, options: shuffle([wi].concat(distract)) });
     });
@@ -1333,8 +1351,10 @@
     var pct = Math.round(g.score / max * 100);
     var grade = gradeOf(pct);
     var result = { surname: st.surname, group: st.group, score: g.score, max: max, pct: pct, grade: grade };
-    Backend.submitResult(st.code, result).then(function () {
-      showStudentResult(result);
+    result.answers = {};
+    Object.keys(g.detail).forEach(function (key) { result.answers[key] = g.detail[key].map(function (item) { return item.chosen; }); });
+    Backend.submitResult(st.code, result).then(function (serverResult) {
+      showStudentResult(isLive() ? serverResult : result);
     }).catch(function (e) {
       st.submitted = false;
       document.querySelectorAll("#studentBox input, #studentBox select").forEach(function (el) { el.disabled = false; });
@@ -1418,6 +1438,9 @@
   }
   /* ---------- router ---------- */
   function route() {
+    lessonLoad++;
+    stopProgressTimer();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
     var h = location.hash || "#/";
     document.body.classList.toggle("student-mode", h.indexOf("#/student/") === 0);
     if (h.indexOf("#/lesson/") === 0) {
