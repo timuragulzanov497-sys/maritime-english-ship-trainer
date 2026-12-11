@@ -20,96 +20,112 @@ window.ME_DATA = {
         en: "sanitary inspection",
         ru: "санитарный осмотр",
         tr: "СЭ-ни-тэри ин-СПЭК-шэн",
+        def: "A health check of the crew and ship in port.",
         audio: "audio/vocab/01.mp3"
       },
       {
         en: "quarantine",
         ru: "карантин",
         tr: "КВО-рэн-тин",
+        def: "Isolation of a ship with an infectious disease on board.",
         audio: "audio/vocab/02.mp3"
       },
       {
         en: "free pratique",
         ru: "свободная практика, разрешение на заход в порт",
         tr: "фри ПРА-тик",
+        def: "Permission to enter port and let the crew ashore.",
         audio: "audio/vocab/03.mp3"
       },
       {
         en: "health declaration",
         ru: "декларация о здоровье",
         tr: "хелс дэ-кла-РЭЙ-шэн",
+        def: "A document stating the state of health on board.",
         audio: "audio/vocab/04.mp3"
       },
       {
         en: "sanitary officer",
         ru: "санитарный врач, инспектор",
         tr: "СЭ-ни-тэри О-фи-сэр",
+        def: "The official who checks the health of the crew.",
         audio: "audio/vocab/05.mp3"
       },
       {
         en: "to inspect",
         ru: "осматривать, проверять",
         tr: "ту ин-СПЭКТ",
+        def: "To look at a ship carefully and check it.",
         audio: "audio/vocab/06.mp3"
       },
       {
         en: "infectious disease",
         ru: "инфекционное заболевание",
         tr: "ин-ФЭК-шэс ди-ЗИЗ",
+        def: "A disease that can spread from one person to another.",
         audio: "audio/vocab/07.mp3"
       },
       {
         en: "deratting",
         ru: "дератизация, уничтожение крыс",
         tr: "ди-РЭ-тинг",
+        def: "The destruction of rats on board a ship.",
         audio: "audio/vocab/08.mp3"
       },
       {
         en: "disinfection",
         ru: "дезинфекция",
         tr: "дис-ин-ФЭК-шэн",
+        def: "Cleaning that kills germs and stops infection spreading.",
         audio: "audio/vocab/09.mp3"
       },
       {
         en: "vaccination",
         ru: "вакцинация, прививка",
         tr: "вэк-си-НЭЙ-шэн",
+        def: "An injection that protects a person against a disease.",
         audio: "audio/vocab/10.mp3"
       },
       {
         en: "medical certificate",
         ru: "медицинское свидетельство",
         tr: "МЭ-ди-кэл сэр-ТИ-фи-кэт",
+        def: "A document proving a seafarer is fit for sea.",
         audio: "audio/vocab/11.mp3"
       },
       {
         en: "crew list",
         ru: "судовая роль, список экипажа",
         tr: "кру лист",
+        def: "A list of all the seafarers on board a ship.",
         audio: "audio/vocab/12.mp3"
       },
       {
         en: "galley",
         ru: "камбуз",
         tr: "ГЭ-ли",
+        def: "The kitchen on board a ship where food is cooked.",
         audio: "audio/vocab/13.mp3"
       },
       {
         en: "drinking water",
         ru: "питьевая вода",
         tr: "ДРИН-кинг УО-тэр",
+        def: "Clean water on board that is safe to drink.",
         audio: "audio/vocab/14.mp3"
       },
       {
         en: "to detain",
         ru: "задерживать (судно)",
         tr: "ту ди-ТЭЙН",
+        def: "To keep a ship in port until the danger is over.",
         audio: "audio/vocab/15.mp3"
       },
       {
         en: "to grant pratique",
         ru: "давать свободную практику",
         tr: "ту грант ПРА-тик",
+        def: "To give a ship permission to enter a port.",
         audio: "audio/vocab/16.mp3"
       }
     ],

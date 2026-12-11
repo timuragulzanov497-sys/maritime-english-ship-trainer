@@ -20,96 +20,112 @@ window.ME_DATA = {
         en: "bill of lading",
         ru: "коносамент",
         tr: "бил оф ЛЭЙ-динг",
+        def: "A document proving the goods were received on board.",
         audio: "audio/vocab/01.mp3"
       },
       {
         en: "charter party",
         ru: "чартер-партия, договор фрахтования",
         tr: "ЧАР-тэр ПАР-ти",
+        def: "A contract between the shipowner and the cargo owner.",
         audio: "audio/vocab/02.mp3"
       },
       {
         en: "cargo",
         ru: "груз",
         tr: "КАР-гоу",
+        def: "The goods carried on board a ship.",
         audio: "audio/vocab/03.mp3"
       },
       {
         en: "to load",
         ru: "грузить",
         tr: "ту ЛОУД",
+        def: "To put cargo into the holds of a ship.",
         audio: "audio/vocab/04.mp3"
       },
       {
         en: "to discharge",
         ru: "выгружать",
         tr: "ту дис-ЧАРДЖ",
+        def: "To take cargo out of a ship at a port.",
         audio: "audio/vocab/05.mp3"
       },
       {
         en: "stowage",
         ru: "укладка груза",
         tr: "СТОУ-идж",
+        def: "The way cargo is placed and secured in holds.",
         audio: "audio/vocab/06.mp3"
       },
       {
         en: "freight",
         ru: "фрахт, плата за перевозку",
         tr: "фрейт",
+        def: "The money paid for carrying cargo by sea.",
         audio: "audio/vocab/07.mp3"
       },
       {
         en: "claim",
         ru: "претензия, иск",
         tr: "клейм",
+        def: "A demand for payment after cargo loss or damage.",
         audio: "audio/vocab/08.mp3"
       },
       {
         en: "damage",
         ru: "повреждение, ущерб",
         tr: "ДЭ-мидж",
+        def: "Harm done to cargo during the voyage.",
         audio: "audio/vocab/09.mp3"
       },
       {
         en: "shortage",
         ru: "недостача",
         tr: "ШОР-тидж",
+        def: "Cargo that is missing when the ship discharges.",
         audio: "audio/vocab/10.mp3"
       },
       {
         en: "surveyor",
         ru: "сюрвейер, эксперт",
         tr: "сэр-ВЭЙ-ор",
+        def: "An expert who inspects damaged cargo and finds the cause.",
         audio: "audio/vocab/11.mp3"
       },
       {
         en: "manifest",
         ru: "манифест, грузовая декларация",
         tr: "МЭ-ни-фэст",
+        def: "A list of all the cargo carried on a ship.",
         audio: "audio/vocab/12.mp3"
       },
       {
         en: "hatch",
         ru: "люк, трюмный люк",
         tr: "хэч",
+        def: "The opening that covers the top of a hold.",
         audio: "audio/vocab/13.mp3"
       },
       {
         en: "stevedore",
         ru: "стивидор, портовый грузчик",
         tr: "СТИ-ви-дор",
+        def: "A port worker who loads and unloads cargo.",
         audio: "audio/vocab/14.mp3"
       },
       {
         en: "to deliver",
         ru: "доставлять, сдавать груз",
         tr: "ту ди-ЛИ-вэр",
+        def: "To hand cargo over to the receiver at a port.",
         audio: "audio/vocab/15.mp3"
       },
       {
         en: "to compensate",
         ru: "возмещать ущерб",
         tr: "ту КОМ-пэн-сэйт",
+        def: "To pay the cargo owner for loss or damage.",
         audio: "audio/vocab/16.mp3"
       }
     ],

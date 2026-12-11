@@ -20,96 +20,112 @@ window.ME_DATA = {
         en: "innovation",
         ru: "инновация, нововведение",
         tr: "ин-но-ВЭЙ-шэн",
+        def: "A new idea that makes ships safer and better.",
         audio: "audio/vocab/01.mp3"
       },
       {
         en: "automation",
         ru: "автоматизация",
         tr: "о-то-МЭЙ-шэн",
+        def: "Machines that work without people controlling them.",
         audio: "audio/vocab/02.mp3"
       },
       {
         en: "ECDIS",
         ru: "электронная картографическая система",
         tr: "ЭК-дис",
+        def: "A computer system that shows electronic sea charts.",
         audio: "audio/vocab/03.mp3"
       },
       {
         en: "satellite",
         ru: "спутник",
         tr: "СЭ-тэ-лайт",
+        def: "A device in space that sends signals to ships.",
         audio: "audio/vocab/04.mp3"
       },
       {
         en: "sensor",
         ru: "датчик",
         tr: "СЭН-сор",
+        def: "A device that measures temperature, pressure or speed.",
         audio: "audio/vocab/05.mp3"
       },
       {
         en: "remote control",
         ru: "дистанционное управление",
         tr: "ри-МОУТ кэн-ТРОУЛ",
+        def: "Control of machines from a distance, not nearby.",
         audio: "audio/vocab/06.mp3"
       },
       {
         en: "unmanned vessel",
         ru: "безэкипажное судно",
         tr: "ан-МЭНД ВЭ-сэл",
+        def: "A ship that sails across the sea without a crew.",
         audio: "audio/vocab/07.mp3"
       },
       {
         en: "artificial intelligence",
         ru: "искусственный интеллект",
         tr: "ар-ти-ФИ-шэл ин-ТЭ-ли-джэнс",
+        def: "Computer programs that learn and make decisions.",
         audio: "audio/vocab/08.mp3"
       },
       {
         en: "to monitor",
         ru: "отслеживать, контролировать",
         tr: "ту МО-ни-тэр",
+        def: "To watch something carefully and check its state.",
         audio: "audio/vocab/09.mp3"
       },
       {
         en: "fuel consumption",
         ru: "расход топлива",
         tr: "ФЬЮ-эл кэн-САМП-шэн",
+        def: "The amount of fuel a ship uses.",
         audio: "audio/vocab/10.mp3"
       },
       {
         en: "emission",
         ru: "выброс (в атмосферу)",
         tr: "и-МИ-шэн",
+        def: "Gas or smoke released into the air.",
         audio: "audio/vocab/11.mp3"
       },
       {
         en: "alternative fuel",
         ru: "альтернативное топливо",
         tr: "ол-ТЁР-на-тив фью-эл",
+        def: "Fuel that is cleaner than oil or diesel.",
         audio: "audio/vocab/12.mp3"
       },
       {
         en: "autonomous",
         ru: "автономный",
         tr: "о-ТО-но-мэс",
+        def: "Able to work alone without people controlling it.",
         audio: "audio/vocab/13.mp3"
       },
       {
         en: "data",
         ru: "данные",
         tr: "ДЭЙ-та",
+        def: "Information collected and shown by computers.",
         audio: "audio/vocab/14.mp3"
       },
       {
         en: "to improve",
         ru: "улучшать",
         tr: "ту им-ПРУВ",
+        def: "To make something better than before.",
         audio: "audio/vocab/15.mp3"
       },
       {
         en: "breakthrough",
         ru: "прорыв",
         tr: "БРЭЙК-тру",
+        def: "A great new success in science or technology.",
         audio: "audio/vocab/16.mp3"
       }
     ],

@@ -20,96 +20,112 @@ window.ME_DATA = {
         en: "customs inspection",
         ru: "таможенный досмотр",
         tr: "КА-стэмз ин-СПЭК-шэн",
+        def: "A check of cargo and stores by customs in port.",
         audio: "audio/vocab/01.mp3"
       },
       {
         en: "customs officer",
         ru: "таможенник, сотрудник таможни",
         tr: "КА-стэмз О-фи-сэр",
+        def: "The official who checks goods and collects duty.",
         audio: "audio/vocab/02.mp3"
       },
       {
         en: "customs declaration",
         ru: "таможенная декларация",
         tr: "КА-стэмз дэ-кла-РЭЙ-шэн",
+        def: "A document listing all the goods on board a ship.",
         audio: "audio/vocab/03.mp3"
       },
       {
         en: "manifest",
         ru: "манифест, грузовая декларация",
         tr: "МЭ-ни-фэст",
+        def: "A list of all the cargo carried on a ship.",
         audio: "audio/vocab/04.mp3"
       },
       {
         en: "duty",
         ru: "пошлина",
         tr: "ДЬЮ-ти",
+        def: "A tax paid on goods brought into a country.",
         audio: "audio/vocab/05.mp3"
       },
       {
         en: "clearance",
         ru: "таможенная очистка, оформление",
         tr: "КЛИ-рэнс",
+        def: "Official permission to start cargo work after inspection.",
         audio: "audio/vocab/06.mp3"
       },
       {
         en: "contraband",
         ru: "контрабанда",
         tr: "КОН-тра-бэнд",
+        def: "Goods brought into a country secretly and illegally.",
         audio: "audio/vocab/07.mp3"
       },
       {
         en: "smuggling",
         ru: "контрабанда, провоз запрещённого",
         tr: "СМА-глин",
+        def: "The crime of carrying prohibited goods in secret.",
         audio: "audio/vocab/08.mp3"
       },
       {
         en: "to seize",
         ru: "изымать, конфисковывать",
         tr: "ту сиз",
+        def: "For customs to take away illegal goods at once.",
         audio: "audio/vocab/09.mp3"
       },
       {
         en: "seizure",
         ru: "изъятие, конфискация",
         tr: "СИ-жэр",
+        def: "The act of taking away illegal goods by customs.",
         audio: "audio/vocab/10.mp3"
       },
       {
         en: "bonded store",
         ru: "таможенный склад",
         tr: "БОН-дид стор",
+        def: "A locked store where dutiable ship stores are kept.",
         audio: "audio/vocab/11.mp3"
       },
       {
         en: "ship's stores",
         ru: "судовое снабжение",
         tr: "шипс сторз",
+        def: "Food and supplies kept on board for the crew.",
         audio: "audio/vocab/12.mp3"
       },
       {
         en: "to declare",
         ru: "декларировать, заявлять",
         tr: "ту ди-КЛЭР",
+        def: "To list goods honestly for the customs officer.",
         audio: "audio/vocab/13.mp3"
       },
       {
         en: "prohibited goods",
         ru: "запрещённые товары",
         tr: "про-ХИ-би-тид гудз",
+        def: "Goods that a country does not allow to enter.",
         audio: "audio/vocab/14.mp3"
       },
       {
         en: "to search",
         ru: "обыскивать, досматривать",
         tr: "ту сёрч",
+        def: "To look through a ship for prohibited goods.",
         audio: "audio/vocab/15.mp3"
       },
       {
         en: "fine",
         ru: "штраф",
         tr: "файн",
+        def: "Money paid as a punishment for breaking customs rules.",
         audio: "audio/vocab/16.mp3"
       }
     ],

@@ -20,96 +20,112 @@ window.ME_DATA = {
         en: "internal combustion engine",
         ru: "двигатель внутреннего сгорания",
         tr: "ин-ТЁР-нэл ком-БАС-чэн ЭН-джин",
+        def: "An engine where fuel burns inside cylinders.",
         audio: "audio/vocab/01.mp3"
       },
       {
         en: "diesel engine",
         ru: "дизельный двигатель",
         tr: "ДИ-зэл ЭН-джин",
+        def: "An engine that burns diesel fuel.",
         audio: "audio/vocab/02.mp3"
       },
       {
         en: "two-stroke engine",
         ru: "двухтактный двигатель",
         tr: "ту-строук ЭН-джин",
+        def: "An engine with two strokes in one revolution.",
         audio: "audio/vocab/03.mp3"
       },
       {
         en: "four-stroke engine",
         ru: "четырёхтактный двигатель",
         tr: "фор-строук ЭН-джин",
+        def: "An engine with four strokes in one cycle.",
         audio: "audio/vocab/04.mp3"
       },
       {
         en: "cylinder",
         ru: "цилиндр",
         tr: "СИ-лин-дэр",
+        def: "A tube where fuel burns and pushes the piston.",
         audio: "audio/vocab/05.mp3"
       },
       {
         en: "piston",
         ru: "поршень",
         tr: "ПИ-стэн",
+        def: "A part that moves up and down in the cylinder.",
         audio: "audio/vocab/06.mp3"
       },
       {
         en: "crankshaft",
         ru: "коленчатый вал",
         tr: "КРЭНК-шафт",
+        def: "A shaft that turns piston movement into rotation.",
         audio: "audio/vocab/07.mp3"
       },
       {
         en: "fuel injection",
         ru: "впрыск топлива",
         tr: "фью-эл ин-ДЖЭК-шэн",
+        def: "Spraying fuel into the cylinder as mist.",
         audio: "audio/vocab/08.mp3"
       },
       {
         en: "fuel injector",
         ru: "форсунка",
         tr: "фью-эл ин-ДЖЭК-тэр",
+        def: "A device that sprays fuel into the cylinder.",
         audio: "audio/vocab/09.mp3"
       },
       {
         en: "turbocharger",
         ru: "турбонагнетатель",
         tr: "ТЁР-боу-чар-джэр",
+        def: "A device that pushes more air into cylinders.",
         audio: "audio/vocab/10.mp3"
       },
       {
         en: "exhaust",
         ru: "выхлоп, выпуск",
         tr: "иг-ЗОСТ",
+        def: "Burnt gases that leave the engine.",
         audio: "audio/vocab/11.mp3"
       },
       {
         en: "cooling system",
         ru: "система охлаждения",
         tr: "КУ-линг СИ-стэм",
+        def: "A system that keeps the engine from overheating.",
         audio: "audio/vocab/12.mp3"
       },
       {
         en: "lubrication",
         ru: "смазка",
         tr: "лу-бри-КЭЙ-шэн",
+        def: "Oil that makes moving parts slide smoothly.",
         audio: "audio/vocab/13.mp3"
       },
       {
         en: "horsepower",
         ru: "лошадиная сила",
         tr: "ХОРС-пауэр",
+        def: "A unit that measures the power of engines.",
         audio: "audio/vocab/14.mp3"
       },
       {
         en: "revolution",
         ru: "оборот",
         tr: "рэ-во-ЛЮ-шэн",
+        def: "One full turn of the crankshaft.",
         audio: "audio/vocab/15.mp3"
       },
       {
         en: "to ignite",
         ru: "воспламенять",
         tr: "ту иг-НАЙТ",
+        def: "To make fuel start burning in the cylinder.",
         audio: "audio/vocab/16.mp3"
       }
     ],

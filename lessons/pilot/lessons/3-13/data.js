@@ -20,96 +20,112 @@ window.ME_DATA = {
         en: "safety",
         ru: "безопасность",
         tr: "СЭЙФ-ти",
+        def: "Protection from danger and accidents at work.",
         audio: "audio/vocab/01.mp3"
       },
       {
         en: "labour protection",
         ru: "охрана труда",
         tr: "ЛЭЙ-бэр про-ТЭК-шэн",
+        def: "Rules that protect the health of workers.",
         audio: "audio/vocab/02.mp3"
       },
       {
         en: "PPE",
         ru: "средства индивидуальной защиты",
         tr: "пи-пи-И",
+        def: "Equipment that protects the body at work.",
         audio: "audio/vocab/03.mp3"
       },
       {
         en: "protective equipment",
         ru: "средства индивидуальной защиты",
         tr: "про-ТЭК-тив и-КВИП-мэнт",
+        def: "Clothes and gear that keep seafarers safe.",
         audio: "audio/vocab/04.mp3"
       },
       {
         en: "enclosed space",
         ru: "закрытое помещение",
         tr: "ин-КЛОУЗД спейс",
+        def: "A closed room with little or no fresh air.",
         audio: "audio/vocab/05.mp3"
       },
       {
         en: "permit to work",
         ru: "наряд-допуск на работу",
         tr: "пёр-МИТ ту уёрк",
+        def: "Written permission for a dangerous job.",
         audio: "audio/vocab/06.mp3"
       },
       {
         en: "risk assessment",
         ru: "оценка риска",
         tr: "риск э-СЭС-мэнт",
+        def: "Checking dangers before a job begins.",
         audio: "audio/vocab/07.mp3"
       },
       {
         en: "lifejacket",
         ru: "спасательный жилет",
         tr: "ЛАЙФ-джэ-кит",
+        def: "A vest that keeps a person afloat in water.",
         audio: "audio/vocab/08.mp3"
       },
       {
         en: "hard hat",
         ru: "защитная каска",
         tr: "хард хэт",
+        def: "A strong hat that protects the head.",
         audio: "audio/vocab/09.mp3"
       },
       {
         en: "safety harness",
         ru: "страховочный пояс",
         tr: "СЭЙФ-ти ХАР-нэс",
+        def: "A belt that holds a worker who works aloft.",
         audio: "audio/vocab/10.mp3"
       },
       {
         en: "drill",
         ru: "учение, тренировка",
         tr: "дрил",
+        def: "Practice training for danger on board.",
         audio: "audio/vocab/11.mp3"
       },
       {
         en: "muster station",
         ru: "место сбора по тревоге",
         tr: "МА-стэр СТЭЙ-шэн",
+        def: "The place where the crew gathers at alarm.",
         audio: "audio/vocab/12.mp3"
       },
       {
         en: "first aid",
         ru: "первая помощь",
         tr: "фёрст эйд",
+        def: "Quick help given to an injured person.",
         audio: "audio/vocab/13.mp3"
       },
       {
         en: "accident",
         ru: "несчастный случай, авария",
         tr: "ЭК-си-дэнт",
+        def: "An unexpected event that causes injury or damage.",
         audio: "audio/vocab/14.mp3"
       },
       {
         en: "to prevent",
         ru: "предотвращать",
         tr: "ту при-ВЭНТ",
+        def: "To stop something bad from happening.",
         audio: "audio/vocab/15.mp3"
       },
       {
         en: "hazard",
         ru: "опасность, опасный фактор",
         tr: "ХЭ-зард",
+        def: "Something that can cause danger or harm.",
         audio: "audio/vocab/16.mp3"
       }
     ],
